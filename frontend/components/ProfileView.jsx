@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Trash2, User, Grid, Film, Play, Bookmark, Ticket, Calendar as CalIcon } from "lucide-react";
 import EditProfileModal from "./EditProfileModal";
 
-import api from "../utils/api"; 
+import api from "../utils/api";
 
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80";
 
@@ -13,9 +13,9 @@ const MediaPreview = ({ image, video, alt, className }) => {
 
   if (!imgError && image) {
     return (
-      <img 
-        src={image} 
-        alt={alt} 
+      <img
+        src={image}
+        alt={alt}
         onError={() => setImgError(true)}
         className={className}
       />
@@ -42,9 +42,9 @@ const MediaPreview = ({ image, video, alt, className }) => {
 
   // Fallback to generic image if no video
   return (
-    <img 
-      src={FALLBACK_IMAGE} 
-      alt={alt} 
+    <img
+      src={FALLBACK_IMAGE}
+      alt={alt}
       className={className}
     />
   );
@@ -55,10 +55,10 @@ export default function ProfileView() {
   const [loading, setLoading] = useState(true);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("posts"); // "posts", "reels", "saved", "bookings"
-  
+
   const [bookings, setBookings] = useState([]);
   const [bookingsLoading, setBookingsLoading] = useState(false);
-  
+
   const [followModal, setFollowModal] = useState({ isOpen: false, title: "", users: [] });
 
   // 1. Fetch Profile Data
@@ -189,15 +189,15 @@ export default function ProfileView() {
     }
   }
 
-  if (loading) return <div className="text-white/50 text-center mt-20">Loading profile...</div>;
-  if (!profile) return <div className="text-white/50 text-center mt-20">User not found.</div>;
+  if (loading) return <div className="text-primary/50 text-center mt-20">Loading profile...</div>;
+  if (!profile) return <div className="text-primary/50 text-center mt-20">User not found.</div>;
 
   return (
     <div className="w-full h-full pb-20">
-      
+
       {/* --- POST IMAGE MODAL --- */}
       {selectedPost && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-canvas/90 flex items-center justify-center p-4">
           <div className="relative w-full max-w-4xl max-h-[90vh] flex items-center justify-center">
             <img
               src={selectedPost.imageUrl}
@@ -207,7 +207,7 @@ export default function ProfileView() {
             {/* Close Button */}
             <button
               onClick={closePostModal}
-              className="absolute top-4 right-4 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition backdrop-blur-md"
+              className="absolute top-4 right-4 p-2 bg-canvas/50 text-primary rounded-full hover:bg-canvas/70 transition backdrop-blur-md"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
@@ -219,8 +219,8 @@ export default function ProfileView() {
 
       {/* --- REELS VIDEO MODAL --- */}
       {selectedReel && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-          <div className="relative w-full max-w-sm aspect-[9/16] bg-black rounded-xl overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-canvas/90 flex items-center justify-center p-4">
+          <div className="relative w-full max-w-sm aspect-[9/16] bg-canvas rounded-xl overflow-hidden shadow-2xl">
             <video
               src={selectedReel.video_url}
               className="w-full h-full object-cover"
@@ -232,7 +232,7 @@ export default function ProfileView() {
             {/* Close Button */}
             <button
               onClick={closeReelModal}
-              className="absolute top-4 right-4 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition backdrop-blur-md"
+              className="absolute top-4 right-4 p-2 bg-canvas/50 text-primary rounded-full hover:bg-canvas/70 transition backdrop-blur-md"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
@@ -244,32 +244,32 @@ export default function ProfileView() {
 
       {/* --- FOLLOW LIST MODAL --- */}
       {followModal.isOpen && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative w-full max-w-sm bg-zinc-900 border border-white/10 rounded-3xl overflow-hidden animate-in fade-in zoom-in duration-300">
-            <div className="p-6 border-b border-white/10 flex justify-between items-center bg-zinc-800/50">
-              <h3 className="text-lg font-bold text-white">{followModal.title}</h3>
-              <button 
+        <div className="fixed inset-0 z-[100] bg-canvas/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="relative w-full max-w-sm bg-surface border border-default rounded-3xl overflow-hidden animate-in fade-in zoom-in duration-300">
+            <div className="p-6 border-b border-default flex justify-between items-center bg-subtle/50">
+              <h3 className="text-lg font-bold text-primary">{followModal.title}</h3>
+              <button
                 onClick={() => setFollowModal({ ...followModal, isOpen: false })}
-                className="p-1 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition"
+                className="p-1 hover:bg-subtle rounded-full text-muted hover:text-primary transition"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               </button>
             </div>
-            
+
             <div className="max-h-[60vh] overflow-y-auto p-4 space-y-4 custom-scrollbar">
               {followModal.users.length === 0 ? (
-                <p className="text-center py-8 text-zinc-500 text-sm">No one here yet.</p>
+                <p className="text-center py-8 text-muted text-sm">No one here yet.</p>
               ) : (
                 followModal.users.map(u => (
                   <div key={u.id} className="flex items-center gap-3">
-                    <img 
-                      src={u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || "User")}&background=0D9488&color=fff`} 
-                      alt={u.name} 
-                      className="w-10 h-10 rounded-full object-cover border border-white/10"
+                    <img
+                      src={u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || "User")}&background=0D9488&color=fff`}
+                      alt={u.name}
+                      className="w-10 h-10 rounded-full object-cover border border-default"
                     />
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-bold text-white truncate">{u.name}</h4>
-                      <p className="text-[10px] text-zinc-400 truncate">@{u.username}</p>
+                      <h4 className="text-sm font-bold text-primary truncate">{u.name}</h4>
+                      <p className="text-[10px] text-muted truncate">@{u.username}</p>
                     </div>
                   </div>
                 ))
@@ -284,82 +284,82 @@ export default function ProfileView() {
       {/* --- HEADER SECTION --- */}
       <div className="flex flex-col items-center pt-10 pb-8 px-4">
         {/* Avatar */}
-        <div className="w-28 h-28 rounded-full bg-gradient-to-tr from-teal-400 to-blue-600 p-[3px] shadow-2xl shadow-teal-500/20 mb-4">
-          <div className="w-full h-full rounded-full bg-[#050505] flex items-center justify-center overflow-hidden relative">
+        <div className="w-28 h-28 rounded-full story-ring p-[3px] shadow-2xl shadow-teal-500/20 mb-4">
+          <div className="w-full h-full rounded-full bg-canvas flex items-center justify-center overflow-hidden relative">
             {profile.avatar ? (
               <img src={profile.avatar} alt="Profile" className="w-full h-full object-cover" />
             ) : (
-              <User size={48} className="text-white/20" />
+              <User size={48} className="text-primary/20" />
             )}
           </div>
         </div>
 
         {/* Name & Username */}
-        <h2 className="text-2xl font-bold text-white">{profile.name || "SnapTrek User"}</h2>
-        <p className="text-white/40">@{profile.username || "user" + profile.id}</p>
-        
+        <h2 className="text-2xl font-bold text-primary">{profile.name || "SnapTrek User"}</h2>
+        <p className="text-primary/40">@{profile.username || "user" + profile.id}</p>
+
         {profile.bio && (
-            <p className="text-white/70 text-sm mt-3 max-w-md text-center leading-relaxed">
+            <p className="text-primary/70 text-sm mt-3 max-w-md text-center leading-relaxed">
                 {profile.bio}
             </p>
         )}
 
         {/* Edit Button */}
-        <button 
+        <button
             onClick={() => setIsEditOpen(true)}
-            className="mt-4 px-6 py-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-full text-sm font-semibold text-white transition"
+            className="mt-4 px-6 py-2 bg-subtle hover:bg-subtle border border-default rounded-full text-sm font-semibold text-primary transition"
         >
             Edit Profile
         </button>
 
         {/* Edit Modal */}
         {isEditOpen && (
-            <EditProfileModal 
-                user={profile} 
-                onClose={() => setIsEditOpen(false)} 
+            <EditProfileModal
+                user={profile}
+                onClose={() => setIsEditOpen(false)}
                 onUpdateSuccess={(updatedUser) => setProfile(prev => ({ ...prev, ...updatedUser }))}
             />
         )}
 
         {/* Stats */}
-        <div className="flex items-center gap-8 mt-6 p-4 glass-panel rounded-2xl border border-white/5 bg-white/5">
-          <div className="text-center">
-            <span className="block font-bold text-xl text-white">{profile.posts?.length || 0}</span>
-            <span className="text-xs text-white/40 uppercase tracking-wider">Posts</span>
+        <div className="flex items-center justify-center gap-2 sm:gap-5 md:gap-8 mt-6 p-3 sm:p-4 glass-panel rounded-2xl border border-default bg-subtle">
+          <div className="min-w-0 text-center">
+            <span className="block font-bold text-xl text-primary">{profile.posts?.length || 0}</span>
+            <span className="text-xs text-primary/40 uppercase tracking-wider">Posts</span>
           </div>
-          <div className="w-[1px] h-8 bg-white/10" />
-          <div className="text-center">
-            <span className="block font-bold text-xl text-white">{profile.reels?.length || 0}</span>
-            <span className="text-xs text-white/40 uppercase tracking-wider">Reels</span>
+          <div className="w-[1px] h-8 bg-subtle" />
+          <div className="min-w-0 text-center">
+            <span className="block font-bold text-xl text-primary">{profile.reels?.length || 0}</span>
+            <span className="text-xs text-primary/40 uppercase tracking-wider">Reels</span>
           </div>
-          <div className="w-[1px] h-8 bg-white/10" />
-          <div 
-            className="text-center cursor-pointer hover:bg-white/5 px-2 rounded-lg transition"
+          <div className="w-[1px] h-8 bg-subtle" />
+          <div
+            className="min-w-0 cursor-pointer rounded-lg px-1 text-center transition hover:bg-subtle sm:px-2"
             onClick={() => handleShowFollows("followers")}
           >
-            <span className="block font-bold text-xl text-white">{profile.followers || 0}</span>
-            <span className="text-xs text-white/40 uppercase tracking-wider">Followers</span>
+            <span className="block font-bold text-xl text-primary">{profile.followers || 0}</span>
+            <span className="text-[10px] text-primary/40 uppercase tracking-wide sm:text-xs sm:tracking-wider">Followers</span>
           </div>
-          <div className="w-[1px] h-8 bg-white/10" />
-          <div 
-            className="text-center cursor-pointer hover:bg-white/5 px-2 rounded-lg transition"
+          <div className="w-[1px] h-8 bg-subtle" />
+          <div
+            className="min-w-0 cursor-pointer rounded-lg px-1 text-center transition hover:bg-subtle sm:px-2"
             onClick={() => handleShowFollows("following")}
           >
-            <span className="block font-bold text-xl text-white">{profile.following || 0}</span>
-            <span className="text-xs text-white/40 uppercase tracking-wider">Following</span>
+            <span className="block font-bold text-xl text-primary">{profile.following || 0}</span>
+            <span className="text-[10px] text-primary/40 uppercase tracking-wide sm:text-xs sm:tracking-wider">Following</span>
           </div>
         </div>
       </div>
 
       {/* --- TAB NAVIGATION --- */}
-      <div className="border-t border-white/10 mt-2">
-        <div className="flex justify-center gap-8 md:gap-12 py-4">
+      <div className="border-t border-default mt-2">
+        <div className="flex justify-center gap-4 px-2 py-4 sm:gap-8 md:gap-12">
           <button
             onClick={() => setActiveTab("posts")}
             className={`flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-all pb-1 ${
               activeTab === "posts"
-                ? "text-white border-b-2 border-teal-500"
-                : "text-white/40 hover:text-white/60"
+                ? "text-primary border-b-2 border-teal-500"
+                : "text-primary/40 hover:text-primary/60"
             }`}
           >
             <Grid size={16} />
@@ -369,8 +369,8 @@ export default function ProfileView() {
             onClick={() => setActiveTab("reels")}
             className={`flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-all pb-1 ${
               activeTab === "reels"
-                ? "text-white border-b-2 border-teal-500"
-                : "text-white/40 hover:text-white/60"
+                ? "text-primary border-b-2 border-teal-500"
+                : "text-primary/40 hover:text-primary/60"
             }`}
           >
             <Film size={16} />
@@ -380,8 +380,8 @@ export default function ProfileView() {
             onClick={() => setActiveTab("saved")}
             className={`flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-all pb-1 ${
               activeTab === "saved"
-                ? "text-white border-b-2 border-teal-500"
-                : "text-white/40 hover:text-white/60"
+                ? "text-primary border-b-2 border-teal-500"
+                : "text-primary/40 hover:text-primary/60"
             }`}
           >
             <Bookmark size={16} />
@@ -391,8 +391,8 @@ export default function ProfileView() {
             onClick={() => setActiveTab("bookings")}
             className={`flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-all pb-1 ${
               activeTab === "bookings"
-                ? "text-white border-b-2 border-teal-500"
-                : "text-white/40 hover:text-white/60"
+                ? "text-primary border-b-2 border-teal-500"
+                : "text-primary/40 hover:text-primary/60"
             }`}
           >
             <Ticket size={16} />
@@ -405,29 +405,29 @@ export default function ProfileView() {
       {activeTab === "posts" && (
         <div className="grid grid-cols-3 gap-1 md:gap-4 md:px-4">
           {profile.posts.length === 0 ? (
-              <div className="col-span-3 text-center py-20 text-white/30">
+              <div className="col-span-3 text-center py-20 text-primary/30">
                   No posts yet. Upload one!
               </div>
           ) : (
               profile.posts.map((post) => (
-              <div 
-                  key={post.id} 
+              <div
+                  key={post.id}
                   onClick={() => handlePostClick(post)}
-                  className="relative aspect-square group bg-zinc-900 rounded-sm md:rounded-xl overflow-hidden cursor-pointer"
+                  className="relative aspect-square group bg-surface rounded-sm md:rounded-xl overflow-hidden cursor-pointer"
               >
-                  <img 
-                    src={post.imageUrl} 
-                    alt="Post" 
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                  <img
+                    src={post.imageUrl}
+                    alt="Post"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
-                  
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <button 
+
+                  <div className="absolute inset-0 bg-canvas/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <button
                           onClick={(e) => {
                               e.stopPropagation();
                               handleDelete(post.id);
                           }}
-                          className="p-3 bg-red-500/80 hover:bg-red-600 text-white rounded-full transition transform hover:scale-110"
+                          className="p-3 bg-red-500/80 hover:bg-red-600 text-primary rounded-full transition transform hover:scale-110"
                           title="Delete Post"
                       >
                           <Trash2 size={20} />
@@ -443,34 +443,34 @@ export default function ProfileView() {
       {activeTab === "reels" && (
         <div className="grid grid-cols-3 gap-1 md:gap-4 md:px-4">
           {!profile.reels || profile.reels.length === 0 ? (
-              <div className="col-span-3 text-center py-20 text-white/30">
+              <div className="col-span-3 text-center py-20 text-primary/30">
                   No reels yet. Upload one!
               </div>
           ) : (
               profile.reels.map((reel) => (
-              <div 
-                  key={reel.id} 
+              <div
+                  key={reel.id}
                   onClick={() => handleReelClick(reel)}
-                  className="relative aspect-[9/16] group bg-zinc-900 rounded-sm md:rounded-xl overflow-hidden cursor-pointer"
+                  className="relative aspect-[9/16] group bg-surface rounded-sm md:rounded-xl overflow-hidden cursor-pointer"
               >
-                  <MediaPreview 
-                    image={reel.image_url} 
+                  <MediaPreview
+                    image={reel.image_url}
                     video={reel.video_url}
-                    alt="Reel" 
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                    alt="Reel"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                      <Play size={24} className="text-white fill-white ml-1" />
+                    <div className="w-12 h-12 rounded-full bg-subtle backdrop-blur-sm flex items-center justify-center">
+                      <Play size={24} className="text-primary fill-white ml-1" />
                     </div>
                   </div>
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-                      <button 
+                  <div className="absolute inset-0 bg-canvas/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
+                      <button
                           onClick={(e) => {
                               e.stopPropagation();
                               handleDeleteReel(reel.id);
                           }}
-                          className="p-3 bg-red-500/80 hover:bg-red-600 text-white rounded-full transition transform hover:scale-110"
+                          className="p-3 bg-red-500/80 hover:bg-red-600 text-primary rounded-full transition transform hover:scale-110"
                           title="Delete Reel"
                       >
                           <Trash2 size={20} />
@@ -486,39 +486,39 @@ export default function ProfileView() {
       {activeTab === "saved" && (
         <div className="grid grid-cols-3 gap-1 md:gap-4 md:px-4">
           {!profile.savedReels || profile.savedReels.length === 0 ? (
-              <div className="col-span-3 text-center py-20 text-white/30">
+              <div className="col-span-3 text-center py-20 text-primary/30">
                   No saved reels yet.
               </div>
           ) : (
               profile.savedReels.map((item) => (
-              <div 
-                  key={item.id} 
+              <div
+                  key={item.id}
                   onClick={() => handleReelClick(item.reel)}
-                  className="relative aspect-[9/16] group bg-zinc-900 rounded-sm md:rounded-xl overflow-hidden cursor-pointer"
+                  className="relative aspect-[9/16] group bg-surface rounded-sm md:rounded-xl overflow-hidden cursor-pointer"
               >
                   {/* Thumbnail */}
-                  <MediaPreview 
-                    image={item.reel.image_url} 
+                  <MediaPreview
+                    image={item.reel.image_url}
                     video={item.reel.video_url}
-                    alt="Reel" 
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                    alt="Reel"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
-                  
+
                   {/* Play Icon Overlay */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                      <Play size={24} className="text-white fill-white ml-1" />
+                    <div className="w-12 h-12 rounded-full bg-subtle backdrop-blur-sm flex items-center justify-center">
+                      <Play size={24} className="text-primary fill-white ml-1" />
                     </div>
                   </div>
-                  
+
                   {/* Delete Button Overlay */}
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-                      <button 
+                  <div className="absolute inset-0 bg-canvas/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
+                      <button
                           onClick={(e) => {
                               e.stopPropagation();
                               handleUnsaveReel(item.reel.id);
                           }}
-                          className="p-3 bg-red-500/80 hover:bg-red-600 text-white rounded-full transition transform hover:scale-110"
+                          className="p-3 bg-red-500/80 hover:bg-red-600 text-primary rounded-full transition transform hover:scale-110"
                           title="Remove from Saved"
                       >
                           <Trash2 size={20} />
@@ -534,33 +534,33 @@ export default function ProfileView() {
       {activeTab === "bookings" && (
           <div className="px-4">
               {bookingsLoading ? (
-                  <div className="text-center py-20 text-white/30">Loading bookings...</div>
+                  <div className="text-center py-20 text-primary/30">Loading bookings...</div>
               ) : bookings.length === 0 ? (
-                  <div className="text-center py-20 text-white/30">No bookings yet.</div>
+                  <div className="text-center py-20 text-primary/30">No bookings yet.</div>
               ) : (
                   <div className="space-y-4">
                       {bookings.map((booking) => (
-                          <div key={booking.id} className="bg-zinc-900 rounded-xl p-4 flex gap-4 border border-white/5">
+                          <div key={booking.id} className="bg-surface rounded-xl p-4 flex gap-4 border border-default">
                               {/* Thumb */}
-                               <div className="w-20 h-20 bg-black rounded-lg overflow-hidden shrink-0">
-                                   <MediaPreview 
-                                     image={booking.reel.image_url} 
+                               <div className="w-20 h-20 bg-canvas rounded-lg overflow-hidden shrink-0">
+                                   <MediaPreview
+                                     image={booking.reel.image_url}
                                      video={booking.reel.video_url}
-                                     alt="Reel" 
-                                     className="w-full h-full object-cover" 
+                                     alt="Reel"
+                                     className="w-full h-full object-cover"
                                    />
                               </div>
-                              
+
                               {/* Details */}
                               <div className="flex-1 min-w-0">
-                                  <h4 className="font-bold text-white mb-1 truncate">{booking.reel.title}</h4>
-                                  <div className="flex items-center gap-2 text-xs text-white/60 mb-2">
+                                  <h4 className="font-bold text-primary mb-1 truncate">{booking.reel.title}</h4>
+                                  <div className="flex items-center gap-2 text-xs text-primary/60 mb-2">
                                       <CalIcon size={12} />
                                       <span>{new Date(booking.bookingDate).toLocaleDateString()}</span>
                                   </div>
-                                  <div className="flex gap-4 text-xs text-white/80">
+                                  <div className="flex gap-4 text-xs text-primary/80">
                                       <span>{booking.guests} Guests</span>
-                                      <span className="font-bold text-teal-400">₹{booking.totalPrice}</span>
+                                      <span className="font-bold text-secondary">₹{booking.totalPrice}</span>
                                   </div>
                               </div>
 

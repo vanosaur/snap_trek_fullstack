@@ -68,22 +68,22 @@ export default function TripsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white md:flex">
-      <div className="hidden md:block w-[300px] shrink-0"><DesktopSidebar active="trips" onCreateClick={() => router.push("/upload")} /></div>
-      <main className="min-w-0 flex-1 overflow-y-auto pb-24 md:pb-8">
+    <div className="min-h-screen bg-canvas text-primary lg:flex">
+      <div className="hidden w-[300px] shrink-0 lg:block"><DesktopSidebar active="trips" onCreateClick={() => router.push("/upload")} /></div>
+      <main className="min-w-0 flex-1 overflow-y-auto pb-24 lg:pb-8">
         <div className="max-w-5xl mx-auto px-5 py-8 md:px-10 md:py-12">
-          <div className="flex items-center gap-3 mb-3"><Map className="w-8 h-8 text-teal-400" /><h1 className="text-3xl md:text-4xl font-bold">Your trip plans</h1></div>
-          <p className="text-zinc-400 mb-8">Describe the trip you have in mind. Magic Search will shape it into a saved five-day itinerary.</p>
+          <div className="flex items-center gap-3 mb-3"><Map className="w-8 h-8 text-secondary" /><h1 className="text-3xl md:text-4xl font-bold">Your trip plans</h1></div>
+          <p className="mb-8 text-muted">Describe the trip you have in mind. Magic Search will shape it into a saved five-day itinerary.</p>
 
-          <form onSubmit={createPlan} className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 md:p-7 mb-10">
-            <label htmlFor="trip-prompt" className="block text-sm font-semibold text-zinc-200 mb-3">What kind of trip are you looking for?</label>
+          <form onSubmit={createPlan} className="rounded-3xl border border-default bg-subtle p-5 md:p-7 mb-10">
+            <label htmlFor="trip-prompt" className="block text-sm font-semibold text-primary mb-3">What kind of trip are you looking for?</label>
             <textarea id="trip-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} maxLength={1000} rows={4}
               placeholder="Plan a relaxed five-day food and culture trip somewhere warm, for two people, around ₹60,000..."
-              className="w-full rounded-2xl border border-white/10 bg-black/50 px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-teal-500/50" />
-            {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
-            <div className="mt-4 flex items-center justify-between gap-4">
-              <span className="text-xs text-zinc-500">AI estimates are suggestions; verify costs before booking.</span>
-              <button type="submit" disabled={generating || prompt.trim().length < 8} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-blue-600 px-5 py-3 text-sm font-bold disabled:opacity-50">
+              className="w-full rounded-2xl border border-default bg-canvas/50 px-4 py-3 text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-teal-500/50" />
+            {error && <p role="alert" className="mt-3 text-sm text-brand">{error}</p>}
+            <div className="mt-4 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
+              <span className="text-xs text-muted">AI estimates are suggestions; verify costs before booking.</span>
+              <button type="submit" disabled={generating || prompt.trim().length < 8} className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold disabled:opacity-50 sm:w-auto">
                 {generating ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 {generating ? "Planning…" : "Create itinerary"}
               </button>
@@ -91,26 +91,26 @@ export default function TripsPage() {
           </form>
 
           <h2 className="text-xl font-bold mb-5">Saved itineraries</h2>
-          {loading ? <p className="text-zinc-400">Loading your plans…</p> : plans.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 p-8 text-center text-zinc-400">Your saved itineraries will appear here.</div>
+          {loading ? <p className="text-muted">Loading your plans…</p> : plans.length === 0 ? (
+            <div className="rounded-2xl border border-default p-8 text-center text-muted">Your saved itineraries will appear here.</div>
           ) : (
             <div className="space-y-5">
               {plans.map((plan) => (
-                <article key={plan.id} className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 md:p-7">
+                <article key={plan.id} className="rounded-3xl border border-default bg-subtle p-5 md:p-7">
                   <div className="flex flex-wrap justify-between gap-3 mb-5">
-                    <div><p className="text-sm text-teal-300">{plan.location} · {plan.duration}</p><h3 className="text-2xl font-bold mt-1">{plan.title}</h3></div>
-                    <div className="flex items-start gap-4"><p className="text-lg font-semibold">Approx. ₹{Number(plan.price).toLocaleString("en-IN")}</p><button onClick={() => removePlan(plan.id)} aria-label={`Delete ${plan.title}`} className="text-zinc-500 hover:text-rose-300"><Trash2 className="h-5 w-5" /></button></div>
+                    <div><p className="text-sm text-secondary">{plan.location} · {plan.duration}</p><h3 className="text-2xl font-bold mt-1">{plan.title}</h3></div>
+                    <div className="flex items-start gap-4"><p className="text-lg font-semibold">Approx. ₹{Number(plan.price).toLocaleString("en-IN")}</p><button onClick={() => removePlan(plan.id)} aria-label={`Delete ${plan.title}`} className="text-muted hover:text-brand"><Trash2 className="h-5 w-5" /></button></div>
                   </div>
-                  {plan.highlights?.length > 0 && <p className="text-sm text-zinc-300 mb-5">{plan.highlights.join(" · ")}</p>}
+                  {plan.highlights?.length > 0 && <p className="text-sm text-muted mb-5">{plan.highlights.join(" · ")}</p>}
                   <div className="grid gap-3 md:grid-cols-2">
                     {(plan.itinerary_days || plan.itineraryDays || []).map((day) => (
-                      <section key={day.day} className="rounded-2xl bg-black/40 border border-white/5 p-4">
-                        <h4 className="font-semibold text-white">Day {day.day}: {day.title}</h4>
-                        <ul className="list-disc list-inside mt-2 space-y-1 text-sm text-zinc-400">{day.activities.map((activity, index) => <li key={`${day.day}-${index}`}>{activity}</li>)}</ul>
+                      <section key={day.day} className="rounded-2xl bg-canvas/40 border border-default p-4">
+                        <h4 className="font-semibold text-primary">Day {day.day}: {day.title}</h4>
+                        <ul className="list-disc list-inside mt-2 space-y-1 text-sm text-muted">{day.activities.map((activity, index) => <li key={`${day.day}-${index}`}>{activity}</li>)}</ul>
                       </section>
                     ))}
                   </div>
-                  {plan.stay && <p className="mt-5 text-sm text-zinc-300"><span className="font-semibold">Stay suggestion:</span> {plan.stay.type} — {plan.stay.description}</p>}
+                  {plan.stay && <p className="mt-5 text-sm text-muted"><span className="font-semibold">Stay suggestion:</span> {plan.stay.type} — {plan.stay.description}</p>}
                 </article>
               ))}
             </div>

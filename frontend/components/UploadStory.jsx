@@ -1,137 +1,107 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { Camera, Loader2, CheckCircle, X, Image as ImageIcon, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Camera, Check, Clock3, ImagePlus, Loader2, MapPin, X } from "lucide-react";
 import api from "../utils/api";
 import { uploadToCloudinary } from "../lib/uploadToCloudinary";
+
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
 export default function UploadStory({ onUploadSuccess, onClose }) {
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
-  const [status, setStatus] = useState("idle"); 
-  const fileInputRef = useRef(null);
+  const [status, setStatus] = useState("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    return () => {
-      if (preview) URL.revokeObjectURL(preview);
-    };
+    if (!preview) return undefined;
+    return () => URL.revokeObjectURL(preview);
   }, [preview]);
 
   const handleImageSelect = (file) => {
     if (!file) return;
+    setErrorMessage("");
+    if (!file.type.startsWith("image/")) {
+      setErrorMessage("Choose an image file to continue.");
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setErrorMessage("Choose an image smaller than 10 MB.");
+      return;
+    }
     setImage(file);
     setPreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!image) return;
-
+    if (!image || status === "uploading") return;
     setStatus("uploading");
-
+    setErrorMessage("");
     try {
       const imageUrl = await uploadToCloudinary(image);
-
-      const res = await api.post("/stories", {
-        imageUrl,
-      });
-
-      if (res.status === 201) {
-        setStatus("success");
-        setTimeout(() => {
-          if (onUploadSuccess) onUploadSuccess();
-          if (onClose) onClose();
-        }, 1500);
-      } else {
-        throw new Error("Upload failed");
-      }
+      if (!imageUrl) throw new Error("Image upload failed. Please try again.");
+      const res = await api.post("/stories", { imageUrl });
+      if (res.status !== 201) throw new Error("Your story could not be shared.");
+      setStatus("success");
+      window.setTimeout(() => {
+        onUploadSuccess?.();
+        onClose?.();
+      }, 1000);
     } catch (error) {
-      console.error(error);
+      console.error("Story upload failed:", error);
       setStatus("idle");
-      alert("Error uploading story");
+      setErrorMessage(error.response?.data?.message || error.message || "Could not share your story. Please try again.");
     }
   };
 
   if (status === "success") {
     return (
-      <div className="w-full max-w-md backdrop-blur-3xl bg-white/[0.05] border border-white/10 p-12 rounded-[40px] shadow-2xl text-center animate-in fade-in zoom-in duration-500">
-        <div className="w-24 h-24 bg-gradient-to-br from-teal-400 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-teal-500/20">
-          <CheckCircle className="w-12 h-12 text-white" />
-        </div>
-        <h2 className="text-3xl font-bold text-white mb-2">Story Live!</h2>
-        <p className="text-gray-400">Your adventure is now shared with the world.</p>
-      </div>
+      <section className="w-full max-w-sm rounded-3xl border border-default bg-surface p-8 text-center shadow-2xl">
+        <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-secondary/10 text-secondary"><Check className="h-8 w-8" /></div>
+        <h2 className="text-2xl font-extrabold text-primary">Story shared</h2>
+        <p className="mt-2 text-sm text-muted">Your story is live for the next 24 hours.</p>
+      </section>
     );
   }
 
   return (
-    <div className="w-full max-w-md backdrop-blur-3xl bg-white/[0.03] border border-white/10 p-8 rounded-[40px] shadow-2xl relative overflow-hidden">
-      {/* Glow Effects */}
-      <div className="absolute -top-24 -left-20 w-60 h-60 bg-teal-500/10 rounded-full blur-[80px]" />
-      <div className="absolute -bottom-24 -right-20 w-60 h-60 bg-blue-600/10 rounded-full blur-[80px]" />
-
-      <div className="relative z-10">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-gradient-to-br from-teal-400 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-teal-500/20">
-            <Sparkles className="w-5 h-5 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Add to Story</h1>
+    <section className="w-full max-w-sm overflow-hidden rounded-3xl border border-default bg-surface shadow-2xl">
+      <header className="flex items-center justify-between border-b border-default px-5 py-4">
+        <div>
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-brand"><Clock3 className="h-3.5 w-3.5" /> 24-hour story</div>
+          <h1 className="mt-1 text-xl font-extrabold tracking-tight text-primary">Add to your story</h1>
         </div>
+        {onClose && <button type="button" onClick={onClose} className="rounded-full p-2 text-muted transition hover:bg-subtle hover:text-primary" aria-label="Close story editor"><X className="h-5 w-5" /></button>}
+      </header>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <div 
-            onClick={() => fileInputRef.current.click()}
-            className="group relative aspect-[9/16] w-full max-w-[280px] mx-auto rounded-[32px] overflow-hidden cursor-pointer bg-white/[0.02] border-2 border-dashed border-white/10 hover:border-teal-500/50 transition-all duration-500 ease-out hover:scale-[1.02]"
-          >
-            {preview ? (
-              <img src={preview} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-            ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500 group-hover:text-teal-400 transition-colors duration-300">
-                <div className="w-16 h-16 rounded-3xl bg-white/[0.03] border border-white/5 flex items-center justify-center mb-4 group-hover:rotate-12 transition-transform duration-500">
-                  <Camera className="w-8 h-8" />
-                </div>
-                <span className="text-sm font-medium">Capture the moment</span>
-                <span className="text-xs opacity-50 mt-1">Tap to select media</span>
-              </div>
-            )}
-            <input 
-              type="file" 
-              ref={fileInputRef}
-              accept="image/*" 
-              className="hidden" 
-              onChange={(e) => handleImageSelect(e.target.files[0])} 
-            />
-          </div>
+      <form onSubmit={handleSubmit} className="space-y-4 p-5">
+        <label htmlFor="story-image" className="group relative mx-auto block aspect-[9/14] w-full max-w-[280px] cursor-pointer overflow-hidden rounded-[26px] border-2 border-dashed border-default bg-subtle transition hover:border-brand/50 focus-within:ring-2 focus-within:ring-brand/30">
+          {preview ? (
+            <>
+              <img src={preview} alt="Selected story preview" className="h-full w-full object-cover" />
+              <span className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full photo-glass-dark px-3 py-2 text-xs font-bold"><ImagePlus className="h-4 w-4" /> Change photo</span>
+            </>
+          ) : (
+            <span className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
+              <span className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-brand/10 text-brand transition-transform group-hover:-translate-y-1"><Camera className="h-7 w-7" /></span>
+              <span className="font-bold text-primary">Capture the moment</span>
+              <span className="mt-1 text-xs leading-5 text-muted">Choose a portrait photo for your story</span>
+            </span>
+          )}
+          <input id="story-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={(e) => handleImageSelect(e.target.files?.[0])} />
+        </label>
 
-          <div className="flex gap-4">
-            {onClose && (
-              <button 
-                type="button" 
-                onClick={onClose} 
-                className="flex-1 py-4 px-6 rounded-2xl bg-white/[0.05] border border-white/5 text-white font-semibold hover:bg-white/[0.08] transition-all"
-              >
-                Discard
-              </button>
-            )}
-            <button 
-              disabled={!image || status === "uploading"} 
-              className="flex-[2] relative group overflow-hidden py-4 px-6 rounded-2xl bg-gradient-to-r from-teal-500 to-blue-600 text-white font-bold transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:scale-100 shadow-xl shadow-teal-500/20"
-            >
-              <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-              <div className="relative flex items-center justify-center gap-2">
-                {status === "uploading" ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Sharing...</span>
-                  </>
-                ) : (
-                  <span>Share with Friends</span>
-                )}
-              </div>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><MapPin className="h-3.5 w-3.5 text-secondary" /> Your followers can discover your moment</p>
+        {errorMessage && <p role="alert" className="rounded-xl border border-brand/20 bg-brand/5 px-3 py-2.5 text-sm text-brand">{errorMessage}</p>}
+
+        <div className="flex gap-3">
+          {onClose && <button type="button" onClick={onClose} className="flex-1 rounded-xl border border-default bg-surface px-4 py-3 text-sm font-semibold text-primary transition hover:bg-subtle">Cancel</button>}
+          <button type="submit" disabled={!image || status === "uploading"} className="flex-[1.5] inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-bold text-brand-ink shadow-md shadow-brand/15 transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50">
+            {status === "uploading" ? <><Loader2 className="h-4 w-4 animate-spin" /> Sharing…</> : <><ImagePlus className="h-4 w-4" /> Share story</>}
+          </button>
+        </div>
+      </form>
+    </section>
   );
 }

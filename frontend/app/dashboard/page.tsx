@@ -26,8 +26,8 @@ export default function DashboardPage() {
 
   return (
     <ProtectedRoute>
-      <div className="flex items-center justify-center h-screen bg-gray-50">
-        <div className="bg-white p-8 rounded-2xl shadow-lg text-center w-96">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-subtle p-4">
+        <div className="w-full max-w-sm rounded-2xl bg-surface p-6 text-center shadow-lg sm:p-8">
           <h1 className="text-2xl font-bold mb-4">Dashboard</h1>
 
           {user ? (

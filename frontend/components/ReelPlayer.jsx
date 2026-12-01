@@ -16,12 +16,10 @@ import {
   Bookmark,
 } from "lucide-react";
 
-import BottomNav from "./BottomNav";
 import ItineraryCard from "./ItineraryCard";
 import api from "../utils/api";
 
 const CTA_HEIGHT = 72;
-const BOTTOM_NAV_HEIGHT = 64;
 
 /* =========================================
    REEL ITEM COMPONENT
@@ -115,7 +113,7 @@ const ReelItem = ({
               e.stopPropagation();
               toggleMute();
             }}
-            className="absolute top-12 md:top-6 right-4 md:right-6 z-40 p-2 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition"
+            className="absolute top-12 md:top-6 right-4 md:right-6 z-40 p-2 rounded-full photo-glass-dark text-white backdrop-blur-md hover:bg-black/70 transition"
           >
             {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
           </button>
@@ -123,7 +121,7 @@ const ReelItem = ({
           {/* PAUSE OVERLAY */}
           {isPaused && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center">
+              <div className="w-16 h-16 bg-subtle backdrop-blur-md rounded-full flex items-center justify-center">
                 <Play className="text-white fill-white ml-1" size={32} />
               </div>
             </div>
@@ -138,11 +136,11 @@ const ReelItem = ({
                   e.stopPropagation();
                   toggleLike(reel.id);
                 }}
-                className="p-3 bg-white/10 backdrop-blur-md rounded-full hover:bg-white/20 transition"
+                className="p-3 bg-subtle text-primary backdrop-blur-md rounded-full hover:bg-surface transition"
               >
                 <Heart
                   size={24}
-                  className={reel.liked ? "text-red-500 fill-red-500" : "text-white"}
+                  className={reel.liked ? "text-brand fill-brand" : "text-primary"}
                 />
               </button>
               <span className="text-xs font-bold text-white">
@@ -157,11 +155,11 @@ const ReelItem = ({
                   e.stopPropagation();
                   toggleSave(reel.id);
                 }}
-                className="p-3 bg-white/10 backdrop-blur-md rounded-full hover:bg-white/20 transition"
+                className="p-3 bg-subtle text-primary backdrop-blur-md rounded-full hover:bg-surface transition"
               >
                 <Bookmark
                   size={24}
-                  className={reel.saved ? "text-teal-400 fill-teal-400" : "text-white"}
+                  className={reel.saved ? "text-brand fill-brand" : "text-primary"}
                 />
               </button>
               <span className="text-xs font-bold text-white">Save</span>
@@ -169,8 +167,8 @@ const ReelItem = ({
 
             {/* COMMENTS */}
             <div className="flex flex-col items-center gap-1">
-              <div className="p-3 bg-white/10 backdrop-blur-md rounded-full">
-                <MessageCircle size={24} className="text-white" />
+              <div className="p-3 bg-subtle text-primary backdrop-blur-md rounded-full">
+                <MessageCircle size={24} />
               </div>
               <span className="text-xs font-bold text-white">
                 {reel.comments || "0"}
@@ -179,8 +177,8 @@ const ReelItem = ({
 
             {/* SHARE */}
             <div className="flex flex-col items-center gap-1">
-              <div className="p-3 bg-white/10 backdrop-blur-md rounded-full">
-                <Share2 size={24} className="text-white" />
+              <div className="p-3 bg-subtle text-primary backdrop-blur-md rounded-full">
+                <Share2 size={24} />
               </div>
               <span className="text-xs font-bold text-white">Share</span>
             </div>
@@ -189,9 +187,9 @@ const ReelItem = ({
             <div className="flex flex-col items-center gap-1 mt-2">
               <button
                 onClick={handleOpenItinerary}
-                className="p-3 bg-white/10 backdrop-blur-md rounded-full hover:bg-white/20 transition border border-white/20"
+                className="p-3 bg-subtle text-primary backdrop-blur-md rounded-full hover:bg-surface transition border border-default"
               >
-                <Compass size={24} className="text-white" />
+                <Compass size={24} />
               </button>
               <span className="text-xs text-white">Itinerary</span>
             </div>
@@ -200,24 +198,24 @@ const ReelItem = ({
           {/* BOTTOM INFO */}
           <div className="absolute bottom-0 left-0 w-full p-4 md:p-6 text-white z-20">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full border-2 border-white/20 overflow-hidden bg-zinc-800">
-                <img 
-                  src={reel.author?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(reel.author?.name || "User")}&background=0D9488&color=fff`} 
+              <div className="w-10 h-10 rounded-full border-2 border-default overflow-hidden bg-subtle">
+                <img
+                  src={reel.author?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(reel.author?.name || "User")}&background=0D9488&color=fff`}
                   alt={reel.author?.name || "User"}
                   className="w-full h-full object-cover"
                 />
               </div>
               <div>
                 <h4 className="font-bold text-sm">{reel.author?.name || "Anonymous"}</h4>
-                <p className="text-[10px] text-zinc-300">@{reel.author?.username || "user"}</p>
+                <p className="text-[10px] text-muted">@{reel.author?.username || "user"}</p>
               </div>
-              <button 
+              <button
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleFollow(reel.author?.id);
                 }}
                 className={`ml-2 px-3 py-1 rounded-full border border-white/30 text-[10px] font-bold transition ${
-                  reel.author?.isFollowing ? 'bg-white text-black border-white' : 'hover:bg-white/10'
+                  reel.author?.isFollowing ? 'bg-white text-black border-white' : 'hover:bg-subtle'
                 }`}
               >
                 {reel.author?.isFollowing ? 'Following' : 'Follow'}
@@ -229,7 +227,7 @@ const ReelItem = ({
 
         {/* BACK — Scrollable Itinerary */}
         <div
-          className="absolute inset-0 w-full h-full rounded-none md:rounded-2xl overflow-y-auto bg-white z-50"
+          className="absolute inset-0 w-full h-full rounded-none md:rounded-2xl overflow-y-auto bg-surface z-50"
           style={{
             backfaceVisibility: "hidden",
             transform: "rotateY(180deg)",
@@ -450,17 +448,19 @@ export default function ReelPlayer() {
   /* Loading UI */
   if (reels.length === 0) {
     return (
-      <div className="text-white flex items-center justify-center h-screen">
-        Loading reels...
+      <div className="flex h-full min-h-[60vh] w-full items-center justify-center bg-canvas text-muted lg:h-[85vh]">
+        <div className="rounded-2xl border border-default bg-surface px-5 py-3 text-sm font-medium shadow-sm">
+          Loading reels...
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-black w-full h-[100dvh] flex items-center justify-center relative">
+    <div className="bg-canvas w-full h-[100dvh] flex items-center justify-center relative">
       <div
         ref={containerRef}
-        className={`w-full md:w-[450px] h-[100dvh] bg-black snap-y snap-mandatory no-scrollbar ${
+        className={`w-full md:w-[450px] h-[100dvh] bg-canvas snap-y snap-mandatory no-scrollbar ${
           isFlippedGlobal ? "overflow-hidden" : "overflow-y-scroll"
         }`}
       >
@@ -487,33 +487,21 @@ export default function ReelPlayer() {
       </div>
 
       {/* Desktop Navigation */}
-      <div className="hidden md:flex fixed right-10 flex-col gap-4 text-white z-50">
+      <div className="hidden xl:flex fixed right-10 flex-col gap-4 text-primary z-50">
         <button
           onClick={() => scrollToReel("up")}
-          className="p-4 bg-zinc-900 rounded-full hover:bg-zinc-800 transition"
+          className="p-4 bg-surface rounded-full hover:bg-subtle transition"
         >
           <ChevronUp />
         </button>
         <button
           onClick={() => scrollToReel("down")}
-          className="p-4 bg-zinc-900 rounded-full hover:bg-zinc-800 transition"
+          className="p-4 bg-surface rounded-full hover:bg-subtle transition"
         >
           <ChevronDown />
         </button>
       </div>
 
-      {/* Mobile BottomNav */}
-      {isMobile && (
-        <div
-          className="fixed left-0 right-0 bottom-0 z-50 md:hidden"
-          style={{
-            height: `${BOTTOM_NAV_HEIGHT}px`,
-            paddingBottom: "env(safe-area-inset-bottom)",
-          }}
-        >
-          <BottomNav />
-        </div>
-      )}
     </div>
   );
 }

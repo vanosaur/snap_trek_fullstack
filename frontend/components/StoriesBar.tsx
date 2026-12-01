@@ -72,15 +72,15 @@ export default function StoriesBar() {
                 <div className="flex flex-col items-center gap-2 flex-shrink-0">
                     <button
                         onClick={() => setIsUploadOpen(true)}
-                        className="group relative w-16 h-16 rounded-[22px] bg-white/[0.03] border border-white/10 flex items-center justify-center transition-all duration-500 hover:scale-105 active:scale-95"
+                        className="group relative w-16 h-16 rounded-[22px] bg-subtle border border-default flex items-center justify-center transition-all duration-500 hover:scale-105 active:scale-95"
                     >
-                        <div className="absolute inset-0 bg-gradient-to-br from-teal-500/20 to-blue-600/20 rounded-[22px] opacity-0 group-hover:opacity-100 transition-opacity" />
-                        <Plus className="w-6 h-6 text-teal-400 group-hover:rotate-90 transition-transform duration-500" />
-                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-r from-teal-500 to-blue-600 rounded-lg flex items-center justify-center border-2 border-[#050505] shadow-lg">
+                        <div className="absolute inset-0 bg-gradient-to-br from-teal-500/20 to-secondary/20 rounded-[22px] opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <Plus className="w-6 h-6 text-secondary group-hover:rotate-90 transition-transform duration-500" />
+                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-brand rounded-lg flex items-center justify-center border-2 border-canvas shadow-lg">
                             <Plus className="w-3 h-3 text-white" />
                         </div>
                     </button>
-                    <span className="text-[10px] font-medium text-gray-500 uppercase tracking-wider">You</span>
+                    <span className="text-[10px] font-medium text-muted uppercase tracking-wider">You</span>
                 </div>
 
                 {/* Loading State */}
@@ -88,8 +88,8 @@ export default function StoriesBar() {
                     <div className="flex gap-4">
                         {[1, 2, 3].map((i) => (
                             <div key={i} className="flex flex-col items-center gap-2 animate-pulse">
-                                <div className="w-16 h-16 rounded-[22px] bg-white/[0.03] border border-white/10" />
-                                <div className="w-10 h-2 bg-white/[0.03] rounded" />
+                                <div className="w-16 h-16 rounded-[22px] bg-subtle border border-default" />
+                                <div className="w-10 h-2 bg-subtle rounded" />
                             </div>
                         ))}
                     </div>
@@ -102,8 +102,8 @@ export default function StoriesBar() {
                         className="flex flex-col items-center gap-2 flex-shrink-0 cursor-pointer group"
                         onClick={() => openViewer(idx)}
                     >
-                        <div className="relative p-[3px] rounded-[24px] bg-gradient-to-tr from-teal-500 via-blue-500 to-purple-600 transition-transform duration-500 group-hover:scale-105 active:scale-95">
-                            <div className="w-16 h-16 rounded-[21px] border-[3px] border-[#050505] overflow-hidden bg-zinc-900">
+                        <div className="relative p-[3px] rounded-[24px] story-ring transition-transform duration-500 group-hover:scale-105 active:scale-95">
+                            <div className="w-16 h-16 rounded-[21px] border-[3px] border-canvas overflow-hidden bg-surface">
                                 <img
                                     src={group.user.avatar || "/avatar-default.png"}
                                     alt={group.user.name}
@@ -111,7 +111,7 @@ export default function StoriesBar() {
                                 />
                             </div>
                         </div>
-                        <span className="text-[10px] font-semibold text-white truncate max-w-[64px] tracking-tight">
+                        <span className="text-[10px] font-semibold text-primary truncate max-w-[64px] tracking-tight">
                             {group.user.name.split(" ")[0]}
                         </span>
                     </div>
@@ -124,7 +124,7 @@ export default function StoriesBar() {
                     <div className="relative w-full max-w-lg">
                         <button
                             onClick={() => setIsUploadOpen(false)}
-                            className="absolute -top-12 right-0 text-white/50 hover:text-white transition-colors"
+                            className="absolute -top-12 right-0 text-white/70 hover:text-white transition-colors"
                         >
                             <X size={24} />
                         </button>
@@ -214,12 +214,12 @@ function StoryViewer({
 
     return (
         <div className="fixed inset-0 z-[110] bg-black/95 backdrop-blur-2xl flex items-center justify-center overflow-hidden">
-            <div className="relative w-full h-full md:aspect-[9/16] md:h-[90vh] md:rounded-[40px] overflow-hidden bg-zinc-950 shadow-2xl">
+            <div className="relative w-full h-full md:aspect-[9/16] md:h-[90vh] md:rounded-[40px] overflow-hidden bg-black shadow-2xl">
 
                 {/* Progress Bars */}
                 <div className="absolute top-4 left-4 right-4 z-50 flex gap-1.5 pt-4">
                     {currentGroup.stories.map((_, idx) => (
-                        <div key={idx} className="h-1 flex-1 bg-white/20 rounded-full overflow-hidden">
+                        <div key={idx} className="h-1 flex-1 bg-subtle rounded-full overflow-hidden">
                             <div
                                 className="h-full bg-white transition-none"
                                 style={{
@@ -233,7 +233,7 @@ function StoryViewer({
                 {/* Header */}
                 <div className="absolute top-12 left-6 right-6 z-50 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/20">
+                        <div className="w-10 h-10 rounded-xl overflow-hidden border border-default">
                             <img src={currentGroup.user.avatar || "/avatar-default.png"} alt="" className="w-full h-full object-cover" />
                         </div>
                         <div>
@@ -245,7 +245,7 @@ function StoryViewer({
                     </div>
                     <button
                         onClick={onClose}
-                        className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/20 transition-all backdrop-blur-xl border border-white/10"
+                        className="w-10 h-10 rounded-full photo-glass-dark flex items-center justify-center text-white/80 transition-all"
                     >
                         <X size={20} />
                     </button>
@@ -270,13 +270,13 @@ function StoryViewer({
                 <div className="hidden md:block">
                     <button
                         onClick={prev}
-                        className="absolute -left-20 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-white/10 transition-all opacity-0 md:group-hover:opacity-100"
+                        className="absolute -left-20 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full photo-glass-dark flex items-center justify-center text-white transition-all opacity-0 md:group-hover:opacity-100"
                     >
                         <ChevronLeft />
                     </button>
                     <button
                         onClick={next}
-                        className="absolute -right-20 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-white/10 transition-all opacity-0 md:group-hover:opacity-100"
+                        className="absolute -right-20 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full photo-glass-dark flex items-center justify-center text-white transition-all opacity-0 md:group-hover:opacity-100"
                     >
                         <ChevronRight />
                     </button>

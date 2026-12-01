@@ -11,12 +11,12 @@ export default function ReelsPage() {
   const [activeItinerary, setActiveItinerary] = useState(null);
 
   return (
-    <div className="bg-[#050505] min-h-screen text-white">
+    <div className="bg-canvas min-h-screen text-primary">
 
       {/* MOBILE */}
-      <div className="md:hidden">
+      <div className="xl:hidden">
         <ReelPlayer onOpenItinerary={(reel) => setActiveItinerary(reel)} />
-        <BottomNav active="reels" />
+        <BottomNav wide />
         {activeItinerary && (
           <ItineraryCard
             reel={activeItinerary}
@@ -26,8 +26,8 @@ export default function ReelsPage() {
       </div>
 
       {/* DESKTOP */}
-      <div className="hidden md:flex w-full h-screen">
-        
+      <div className="hidden xl:flex w-full h-dvh">
+
         {/* Sidebar */}
         <div className="w-[280px]">
           <DesktopSidebar active="reels" />
@@ -36,9 +36,9 @@ export default function ReelsPage() {
         {/* Center Feed */}
         <div className="flex-1 flex justify-center items-center relative">
           <ReelPlayer onOpenItinerary={(r) => setActiveItinerary(r)} />
-          
+
           {activeItinerary && (
-            <div className="absolute right-0 top-0 h-full w-[380px] bg-white">
+            <div className="absolute right-0 top-0 h-full w-[380px] bg-surface">
               <ItineraryCard
                 reel={activeItinerary}
                 onClose={() => setActiveItinerary(null)}

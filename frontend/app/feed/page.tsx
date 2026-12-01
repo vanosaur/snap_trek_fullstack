@@ -12,15 +12,13 @@ export default function Home() {
   return (
 
     // Added md:flex-row so sidebar and content sit side-by-side on desktop
-    <div className="bg-black min-h-screen text-white flex flex-col md:flex-row">
+    <div className="bg-canvas min-h-screen text-primary flex flex-col lg:flex-row">
 
       {/* --- MOBILE ONLY: Bottom Navigation --- */}
-      <div className="md:hidden fixed bottom-0 left-0 w-full z-50 border-t border-gray-800 bg-black">
-        <BottomNav />
-      </div>
+      <BottomNav />
 
       {/* --- DESKTOP ONLY: Left Sidebar --- */}
-      <aside className="hidden md:block w-[250px] lg:w-[300px] border-r border-gray-800 min-h-screen sticky top-0 h-screen overflow-y-auto">
+      <aside className="hidden lg:block w-[250px] xl:w-[300px] border-r border-default min-h-screen sticky top-0 h-screen overflow-y-auto">
         <DesktopSidebar active="home" onCreateClick={() => {
           router.push("/upload");
         }} />
@@ -28,7 +26,7 @@ export default function Home() {
 
       {/* --- VISIBLE ON ALL SCREENS: Main Feed --- */}
       {/* Added mb-20 for mobile so content isn't hidden behind the BottomNav */}
-      <main className="flex-1 flex justify-center px-4 py-6 mb-20 md:mb-0">
+      <main className="flex-1 flex justify-center px-4 py-6 pb-24 lg:pb-6 lg:mb-0">
         <div className="w-full max-w-[650px]">
           {/* Even though it is named HomeFeedDesktop, we reuse it for mobile for now */}
           <HomeFeedDesktop />

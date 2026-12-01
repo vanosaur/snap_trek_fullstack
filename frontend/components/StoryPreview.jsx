@@ -11,21 +11,21 @@
 
 //   return (
 //     <div className="flex flex-col items-center cursor-pointer shrink-0">
-//       <div 
-//         className={`w-16 h-16 rounded-full p-[2px] 
-//                     ${hasUnseenStories 
+//       <div
+//         className={`w-16 h-16 rounded-full p-[2px]
+//                     ${hasUnseenStories
 //                       ? 'bg-gradient-to-r from-pink-500 to-red-600' // Active Ring
 //                       : 'border-2 border-gray-500' // Placeholder/Seen Ring
-//                     } 
+//                     }
 //                     flex items-center justify-center transition-all duration-200`}
 //       >
-//         <img 
+//         <img
 //           src={user?.profilePicUrl || '/default-avatar.jpg'} // Use the user's profile picture
-//           alt={`${user?.name}'s Story`} 
-//           className="w-full h-full object-cover rounded-full border-2 border-gray-900" 
+//           alt={`${user?.name}'s Story`}
+//           className="w-full h-full object-cover rounded-full border-2 border-gray-900"
 //         />
 //       </div>
-//       <p className="text-xs text-white mt-1 opacity-80 max-w-[64px] truncate">{user?.name}</p>
+//       <p className="text-xs text-primary mt-1 opacity-80 max-w-[64px] truncate">{user?.name}</p>
 //     </div>
 //   );
 // };
