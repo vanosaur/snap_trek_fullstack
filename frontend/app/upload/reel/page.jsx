@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileVideo, ImagePlus, Loader2, CheckCircle, MapPin, DollarSign, Users, Star, Clock, List, ChevronRight, ChevronLeft } from "lucide-react";
 import api from "../../../utils/api";
 import { useRouter } from "next/navigation";
+import { uploadToCloudinary } from "../../../lib/uploadToCloudinary";
 
 export default function UploadReel() {
   const router = useRouter();
@@ -26,20 +27,6 @@ export default function UploadReel() {
   const [thumbPreview, setThumbPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState("idle");
-
-  async function uploadToCloudinary(file, type) {
-    const data = new FormData();
-    data.append("file", file);
-    data.append("upload_preset", "snap-trek-fullstack");
-
-    const res = await fetch(
-      `https://api.cloudinary.com/v1_1/dgynhfgjw/${type}/upload`,
-      { method: "POST", body: data }
-    );
-
-    const json = await res.json();
-    return json.secure_url;
-  }
 
   const updateForm = (field, value) =>
     setForm((prev) => ({ ...prev, [field]: value }));

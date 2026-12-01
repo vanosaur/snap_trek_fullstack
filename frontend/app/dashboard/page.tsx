@@ -10,27 +10,17 @@ export default function DashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      router.push("/login");
-      return;
-    }
-
     api
-      .get("/auth/profile", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      .get("/auth/profile")
       .then((res) => setUser(res.data))
       .catch(() => {
-        localStorage.removeItem("token");
         router.push("/login");
       });
   }, [router]);
 
   const handleLogout = () => {
     if (confirm("Are you sure you want to log out?")) {
-      localStorage.removeItem("token");
-      router.push("/login");
+      api.post("/auth/logout").finally(() => router.push("/login"));
     }
   };
 

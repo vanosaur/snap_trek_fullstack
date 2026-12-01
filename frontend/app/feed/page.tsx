@@ -31,7 +31,7 @@ export default function Home() {
       <main className="flex-1 flex justify-center px-4 py-6 mb-20 md:mb-0">
         <div className="w-full max-w-[650px]">
           {/* Even though it is named HomeFeedDesktop, we reuse it for mobile for now */}
-          <HomeFeedDesktop onCreateClick={() => { }} />
+          <HomeFeedDesktop />
         </div>
       </main>
 

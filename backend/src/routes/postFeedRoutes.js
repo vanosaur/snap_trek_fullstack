@@ -1,21 +1,8 @@
 import express from "express";
-import { PrismaClient } from "@prisma/client";
+import { getAllPosts } from "../controllers/postController.js";
+import { optionalAuth } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
-const prisma = new PrismaClient();
-
-router.get("/", async (req, res) => {
-  try {
-    const posts = await prisma.post.findMany({
-    orderBy: { createdAt: "desc" },
-    include: { author: true }
-    });
-
-    res.json(posts);
-  } catch (err) {
-    console.error("ERROR FETCHING POSTS:", err);
-    res.status(500).json({ error: "Failed to fetch posts" });
-  }
-});
+router.get("/", optionalAuth, getAllPosts);
 
 export default router;

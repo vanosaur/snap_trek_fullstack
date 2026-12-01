@@ -1,6 +1,28 @@
 
-import { PrismaClient } from "@prisma/client";
-const prisma = new PrismaClient();
+import prisma from "../lib/prisma.js";
+
+export const searchUsers = async (req, res) => {
+  const query = typeof req.query.search === "string" ? req.query.search.trim() : "";
+  if (query.length < 2) return res.json([]);
+  try {
+    const users = await prisma.user.findMany({
+      where: {
+        id: { not: req.user.id },
+        OR: [
+          { name: { contains: query, mode: "insensitive" } },
+          { username: { contains: query.replace(/^@/, ""), mode: "insensitive" } },
+        ],
+      },
+      select: { id: true, name: true, username: true, avatar: true },
+      orderBy: { name: "asc" },
+      take: 20,
+    });
+    return res.json(users);
+  } catch (error) {
+    console.error("User search failed:", error.message);
+    return res.status(500).json({ message: "Could not search users" });
+  }
+};
 
 // Toggle follow/unfollow
 export const toggleFollow = async (req, res) => {
@@ -48,12 +70,18 @@ export const toggleFollow = async (req, res) => {
 // Get user profile by ID (including real counts)
 export const getUserProfile = async (req, res) => {
   try {
-    const userId = parseInt(req.params.id);
+    const userId = Number.parseInt(req.params.id, 10);
+    if (!Number.isSafeInteger(userId) || userId <= 0) return res.status(400).json({ message: "Invalid user" });
     const viewerId = req.user?.id;
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      include: {
+      select: {
+        id: true,
+        name: true,
+        username: true,
+        bio: true,
+        avatar: true,
         posts: { orderBy: { createdAt: "desc" } },
         reels: { orderBy: { id: "desc" } },
         _count: {
@@ -81,11 +109,13 @@ export const getUserProfile = async (req, res) => {
       isFollowing = !!follow;
     }
 
+    const { _count, ...safeUser } = user;
     res.json({
-      ...user,
+      ...safeUser,
+      posts: user.posts.map((post) => ({ ...post, liked: false })),
       isFollowing,
-      followersCount: user._count.followers,
-      followingCount: user._count.following
+      followersCount: _count.followers,
+      followingCount: _count.following
     });
   } catch (err) {
     console.error("Get User Profile Error:", err);

@@ -22,8 +22,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await api.post("/auth/login", form);
-      localStorage.setItem("token", res.data.token);
+      await api.post("/auth/login", form);
       setShowSuccessPopup(true);
       setTimeout(() => {
         router.push("/feed");

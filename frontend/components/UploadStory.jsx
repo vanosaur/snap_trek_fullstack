@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Camera, Loader2, CheckCircle, X, Image as ImageIcon, Sparkles } from "lucide-react";
 import api from "../utils/api";
+import { uploadToCloudinary } from "../lib/uploadToCloudinary";
 
 export default function UploadStory({ onUploadSuccess, onClose }) {
   const [image, setImage] = useState(null);
@@ -15,19 +16,6 @@ export default function UploadStory({ onUploadSuccess, onClose }) {
       if (preview) URL.revokeObjectURL(preview);
     };
   }, [preview]);
-
-  async function uploadToCloudinary(file) {
-    const data = new FormData();
-    data.append("file", file);
-    data.append("upload_preset", "snap-trek-fullstack");
-
-    const res = await fetch(
-      `https://api.cloudinary.com/v1_1/dgynhfgjw/image/upload`,
-      { method: "POST", body: data }
-    );
-    const result = await res.json();
-    return result.secure_url;
-  }
 
   const handleImageSelect = (file) => {
     if (!file) return;

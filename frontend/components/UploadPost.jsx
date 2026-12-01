@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Loader2, CheckCircle } from "lucide-react";
 import api from "../utils/api";
+import { uploadToCloudinary } from "../lib/uploadToCloudinary";
 
 export default function UploadPost({ onUploadSuccess, onClose }) {
   const [caption, setCaption] = useState("");
@@ -12,19 +13,6 @@ export default function UploadPost({ onUploadSuccess, onClose }) {
   const [preview, setPreview] = useState(null);
   const [status, setStatus] = useState("idle"); 
   const router = useRouter();
-
-  async function uploadToCloudinary(file) {
-    const data = new FormData();
-    data.append("file", file);
-    data.append("upload_preset", "snap-trek-fullstack"); 
-
-    const res = await fetch(
-      `https://api.cloudinary.com/v1_1/dgynhfgjw/image/upload`, 
-      { method: "POST", body: data }
-    );
-    const result = await res.json();
-    return result.secure_url;
-  }
 
   const handleImageSelect = (file) => {
     if (!file) return;

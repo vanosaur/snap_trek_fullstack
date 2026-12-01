@@ -2,11 +2,13 @@
 
 import { Heart, MessageCircle, Bookmark, Send, MoreHorizontal, Share2 } from "lucide-react";
 import { useState } from "react";
+import api from "../utils/api";
 
 export default function PostCardDesktop({ post }) {
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(Boolean(post.liked));
   const [saved, setSaved] = useState(false);
   const [likesCount, setLikesCount] = useState(post.likes || 0);
+  const [likePending, setLikePending] = useState(false);
 
   /* -------------------------------
      Fix fields coming from backend
@@ -35,13 +37,23 @@ export default function PostCardDesktop({ post }) {
       return Math.floor(seconds) + "s ago";
   })();
 
-  const handleLike = () => {
-    if (liked) {
-      setLiked(false);
-      setLikesCount(prev => prev - 1);
-    } else {
-      setLiked(true);
-      setLikesCount(prev => prev + 1);
+  const handleLike = async () => {
+    if (likePending) return;
+    const priorLiked = liked;
+    const priorCount = likesCount;
+    setLiked(!priorLiked);
+    setLikesCount(Math.max(0, priorCount + (priorLiked ? -1 : 1)));
+    setLikePending(true);
+    try {
+      const { data } = await api.post(`/posts/${post.id}/like`);
+      setLiked(data.liked);
+      setLikesCount(data.likes);
+    } catch (error) {
+      setLiked(priorLiked);
+      setLikesCount(priorCount);
+      console.error("Could not update post like:", error.response?.data?.message || error.message);
+    } finally {
+      setLikePending(false);
     }
   };
 
@@ -94,6 +106,7 @@ export default function PostCardDesktop({ post }) {
             <div className="flex items-center gap-2">
                 <button
                     onClick={handleLike}
+                    disabled={likePending}
                     className="p-2.5 rounded-full hover:bg-white/10 transition-all active:scale-90 group"
                 >
                     <Heart

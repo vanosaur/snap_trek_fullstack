@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X, Image as ImageIcon, MapPin, Send, Loader2 } from "lucide-react";
-import axios from "axios";
+import api from "../utils/api";
 
 export default function CreatePostModal({ isOpen, onClose }) {
   const [loading, setLoading] = useState(false);
@@ -20,14 +20,10 @@ export default function CreatePostModal({ isOpen, onClose }) {
 
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        alert("Please login to create a post");
-        return;
-      }
-
-      await axios.post("http://localhost:8080/api/posts", formData, {
-        headers: { Authorization: `Bearer ${token}` }
+      await api.post("/posts", {
+        imageUrl: formData.image,
+        caption: formData.caption,
+        location: formData.location,
       });
 
       // Reset and close

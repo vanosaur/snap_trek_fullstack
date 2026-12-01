@@ -1,98 +1,33 @@
 import express from "express";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma.js";
 import { protect } from "../middlewares/authMiddleware.js";
 import { fixBigInt } from "../utils/serialization.js";
+import { getReels } from "../controllers/reelController.js";
 
 const router = express.Router();
-const prisma = new PrismaClient();
+const isHttpUrl = (value) => {
+  try { return ["http:", "https:"].includes(new URL(value).protocol); } catch { return false; }
+};
 
 // ----------------------------
 // GET reels
 // ----------------------------
-router.get("/", protect, async (req, res) => {
-  try {
-    const reels = await prisma.reel.findMany({
-      orderBy: { id: "desc" },
-      include: {
-        author: true,
-        _count: {
-          select: { likes: true }
-        }
-      }
-    });
-
-    // Flatten _count.likes to likes property and add isLiked/isSaved status
-    const reelsWithCounts = await Promise.all(reels.map(async reel => {
-      let isFollowing = false;
-      let isLiked = false;
-      let isSaved = false;
-
-      if (req.user) {
-        // Check if user follows the author
-        if (reel.authorId) {
-          const follow = await prisma.follow.findUnique({
-            where: {
-              followerId_followingId: {
-                followerId: req.user.id,
-                followingId: reel.authorId
-              }
-            }
-          });
-          isFollowing = !!follow;
-        }
-
-        // Check if user liked this reel
-        const like = await prisma.reelLike.findUnique({
-          where: {
-            userId_reelId: {
-              userId: req.user.id,
-              reelId: reel.id
-            }
-          }
-        });
-        isLiked = !!like;
-
-        // Check if user saved this reel
-        const saved = await prisma.savedReel.findUnique({
-          where: {
-            userId_reelId: {
-              userId: req.user.id,
-              reelId: reel.id
-            }
-          }
-        });
-        isSaved = !!saved;
-      }
-
-      return {
-        ...reel,
-        likes: reel._count.likes,
-        liked: isLiked,
-        saved: isSaved,
-        author: {
-          ...reel.author,
-          isFollowing
-        }
-      };
-    }));
-
-    const fixed = fixBigInt(reelsWithCounts);
-    return res.json(fixed);
-  } catch (err) {
-    console.error("ERROR FETCHING REELS:", err);
-    return res.status(500).json({ error: err.message });
-  }
-});
+router.get("/", protect, getReels);
 
 router.post("/", protect, async (req, res) => {
   try {
-    const { 
-      title, place, video_url, image_url, rating, seats, price, 
-      duration, highlights, itinerary_days, stay 
-    } = req.body;
+    const { title, place, video_url, image_url, rating, seats, price, duration, highlights, itinerary_days, stay } = req.body || {};
 
-    if (!video_url || !image_url) {
+    if (!isHttpUrl(video_url) || !isHttpUrl(image_url)) {
       return res.status(400).json({ error: "Video and Thumbnail URLs are required" });
+    }
+    const parsedRating = rating == null || rating === "" ? null : Number(rating);
+    const parsedSeats = seats == null || seats === "" ? null : Number(seats);
+    const parsedPrice = price == null || price === "" ? null : Number(price);
+    if ((parsedRating != null && (!Number.isFinite(parsedRating) || parsedRating < 0 || parsedRating > 5)) ||
+        (parsedSeats != null && (!Number.isInteger(parsedSeats) || parsedSeats < 0)) ||
+        (parsedPrice != null && (!Number.isInteger(parsedPrice) || parsedPrice < 0))) {
+      return res.status(400).json({ error: "Rating, seats, or price is invalid" });
     }
 
     const reelData = {
@@ -100,9 +35,9 @@ router.post("/", protect, async (req, res) => {
       place: place || null,
       video_url,
       image_url,
-      rating: rating ? parseFloat(rating) : null,
-      seats: seats ? parseInt(seats) : null,
-      price: price ? parseInt(price) : null,
+      rating: parsedRating,
+      seats: parsedSeats,
+      price: parsedPrice,
       duration: duration || null,
       highlights: highlights || null,
       itinerary_days: itinerary_days || null,
@@ -117,8 +52,8 @@ router.post("/", protect, async (req, res) => {
     const fixed = fixBigInt(reel);
     return res.json(fixed);
   } catch (err) {
-    console.error("ERROR CREATING REEL:", err);
-    return res.status(500).json({ error: err.message });
+    console.error("Reel creation failed:", err.message);
+    return res.status(500).json({ error: "Could not create reel" });
   }
 });
 

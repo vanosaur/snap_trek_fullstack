@@ -1,129 +1,180 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import api from '../utils/api';
+import { useState, useEffect, useCallback, useRef } from "react";
+import api from "../utils/api";
+
+let socketClientPromise;
+function loadSocketClient() {
+  if (typeof window === "undefined") return Promise.reject(new Error("Socket.IO requires a browser"));
+  if (window.io) return Promise.resolve(window.io);
+  if (!socketClientPromise) {
+    const origin = String(api.defaults.baseURL || "").replace(/\/api\/?$/, "");
+    socketClientPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = `${origin}/socket.io/socket.io.js`;
+      script.async = true;
+      script.onload = () => window.io ? resolve(window.io) : reject(new Error("Socket.IO client did not load"));
+      script.onerror = () => reject(new Error("Could not load the chat client"));
+      document.head.appendChild(script);
+    });
+  }
+  return socketClientPromise;
+}
+
+const formatMessage = (message, currentUserId) => ({
+  id: message.id,
+  text: message.text,
+  sender: message.senderId === currentUserId ? "me" : "them",
+  time: new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+});
 
 export function useChat() {
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [isTyping, setIsTyping] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
-  
-  const pollingInterval = useRef(null);
+  const [socketReady, setSocketReady] = useState(false);
+  const socketRef = useRef(null);
+  const activeChatRef = useRef(null);
+  activeChatRef.current = activeChatId;
 
-  // 1. Fetch current user profile to identify "me"
-  useEffect(() => {
-    async function fetchProfile() {
-      try {
-        const res = await api.get("/auth/profile");
-        setCurrentUser(res.data);
-      } catch (err) {
-        console.error("Chat Profile Error:", err);
-      }
-    }
-    fetchProfile();
-  }, []);
-
-  // 2. Fetch conversations
   const fetchConversations = useCallback(async () => {
-    if (!currentUser) return;
     try {
-      const res = await api.get("/chat/conversations");
-      
-      const transformedChats = res.data.map(conv => {
-        const otherParticipant = conv.participants.find(p => p.id !== currentUser.id);
-        const lastMsg = conv.messages[0];
-        
+      const { data } = await api.get("/chat/conversations");
+      setChats(data.map((conversation) => {
+        const other = conversation.participants.find((participant) => participant.id !== currentUser?.id);
+        const last = conversation.messages[0];
         return {
-          id: conv.id,
-          name: otherParticipant?.name || "User " + otherParticipant?.id,
-          username: "@" + (otherParticipant?.username || "user"),
-          avatar: otherParticipant?.avatar,
-          lastMessage: lastMsg?.text || "Started a conversation",
-          timestamp: lastMsg ? new Date(lastMsg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "",
-          unread: 0, // Simplified for now
-          isOnline: true, // Simplified
+          id: conversation.id,
+          name: other?.name || `User ${other?.id || ""}`,
+          username: `@${other?.username || "user"}`,
+          avatar: other?.avatar || "/avatar-default.png",
+          lastMessage: last?.text || "Start a conversation",
+          timestamp: last ? new Date(last.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "",
+          unread: 0,
+          isOnline: false,
         };
-      });
-      
-      setChats(transformedChats);
+      }));
+    } catch (error) {
+      console.error("Could not load conversations:", error.response?.data?.message || error.message);
+    } finally {
       setLoading(false);
-    } catch (err) {
-      console.error("Fetch Conversations Error:", err);
     }
   }, [currentUser]);
 
-  // 3. Fetch messages for active chat
-  const fetchMessages = useCallback(async () => {
-    if (!activeChatId) return;
+  const fetchMessages = useCallback(async (conversationId) => {
+    if (!conversationId) return;
     try {
-      const res = await api.get(`/chat/messages/${activeChatId}`);
-      const transformedMessages = res.data.map(msg => ({
-        id: msg.id,
-        text: msg.text,
-        sender: msg.senderId === currentUser?.id ? "me" : "them",
-        time: new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      }));
-      setMessages(transformedMessages);
-    } catch (err) {
-      console.error("Fetch Messages Error:", err);
+      const { data } = await api.get(`/chat/messages/${conversationId}`);
+      setMessages(data.map((message) => formatMessage(message, currentUser?.id)));
+    } catch (error) {
+      console.error("Could not load messages:", error.response?.data?.message || error.message);
     }
-  }, [activeChatId, currentUser]);
+  }, [currentUser]);
 
-  // Initial Load + Polling
   useEffect(() => {
-    if (currentUser) {
-      fetchConversations();
-      
-      pollingInterval.current = setInterval(() => {
-        fetchConversations();
-        if (activeChatId) fetchMessages();
-      }, 3000); 
-    }
-    
-    return () => clearInterval(pollingInterval.current);
-  }, [currentUser, fetchConversations, activeChatId, fetchMessages]);
+    let active = true;
+    api.get("/auth/profile")
+      .then(({ data }) => { if (active) setCurrentUser(data); })
+      .catch(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
-  // Message Sending
-  const sendMessage = useCallback(async (text) => {
-    if (!activeChatId || !text.trim()) return;
-
-    try {
-      const res = await api.post("/chat/messages", {
-        text,
-        conversationId: activeChatId
+  useEffect(() => {
+    if (!currentUser) return undefined;
+    let active = true;
+    fetchConversations();
+    loadSocketClient().then((io) => {
+      if (!active) return;
+      const socket = io(String(api.defaults.baseURL).replace(/\/api\/?$/, ""), {
+        withCredentials: true,
+        transports: ["websocket", "polling"],
       });
+      socketRef.current = socket;
+      socket.on("connect", () => setSocketReady(true));
+      socket.on("disconnect", () => setSocketReady(false));
+      socket.on("connect_error", (error) => console.error("Chat connection failed:", error.message));
+      socket.on("message:new", (message) => {
+        if (message.conversationId === activeChatRef.current) {
+          setMessages((previous) => previous.some((item) => item.id === message.id)
+            ? previous
+            : [...previous, formatMessage(message, currentUser.id)]);
+        }
+        fetchConversations();
+      });
+    }).catch((error) => console.error("Real-time chat is unavailable:", error.message));
+    return () => {
+      active = false;
+      socketRef.current?.disconnect();
+      socketRef.current = null;
+      setSocketReady(false);
+    };
+  }, [currentUser, fetchConversations]);
 
-      const newMessage = {
-        id: res.data.id,
-        text: res.data.text,
-        sender: "me",
-        time: "Just now"
-      };
+  useEffect(() => {
+    setMessages([]);
+    if (!activeChatId) return;
+    fetchMessages(activeChatId);
+    const socket = socketRef.current;
+    if (socket?.connected) socket.emit("conversation:join", activeChatId, (result) => {
+      if (result?.error) console.error("Could not join chat:", result.error);
+    });
+  }, [activeChatId, fetchMessages, socketReady]);
 
-      setMessages(prev => [...prev, newMessage]);
-      fetchConversations(); // Update sidebar immediately
-    } catch (err) {
-      console.error("Send Message Error:", err);
+  const sendMessage = useCallback(async (text) => {
+    const cleanText = text.trim();
+    if (!activeChatId || !cleanText || cleanText.length > 4000) return;
+    const socket = socketRef.current;
+    if (socket?.connected) {
+      socket.emit("message:send", { conversationId: activeChatId, text: cleanText }, (result) => {
+        if (result?.error) console.error("Message was not sent:", result.error);
+        else if (result?.message) {
+          setMessages((previous) => previous.some((message) => message.id === result.message.id)
+            ? previous
+            : [...previous, formatMessage(result.message, currentUser?.id)]);
+          fetchConversations();
+        }
+      });
+      return;
     }
-  }, [activeChatId, fetchConversations]);
+    try {
+      const { data } = await api.post("/chat/messages", { text: cleanText, conversationId: activeChatId });
+      setMessages((previous) => previous.some((message) => message.id === data.id)
+        ? previous
+        : [...previous, formatMessage(data, currentUser?.id)]);
+      fetchConversations();
+    } catch (error) {
+      console.error("Message was not sent:", error.response?.data?.message || error.message);
+    }
+  }, [activeChatId, currentUser, fetchConversations]);
 
-  const activeChat = chats.find(c => c.id === activeChatId) || {};
-  // Overlay current active messages onto activeChat object for ChatInterface compatibility
-  const activeChatWithMessages = {
-      ...activeChat,
-      messages: messages
-  };
+  const searchUsers = useCallback(async (query) => {
+    const { data } = await api.get("/users", { params: { search: query } });
+    return data;
+  }, []);
 
+  const startConversation = useCallback(async (userId) => {
+    try {
+      const { data } = await api.post("/chat/conversations", { userId });
+      await fetchConversations();
+      setActiveChatId(data.id);
+      return true;
+    } catch (error) {
+      console.error("Could not start conversation:", error.response?.data?.message || error.message);
+      return false;
+    }
+  }, [fetchConversations]);
+
+  const activeChat = chats.find((chat) => chat.id === activeChatId);
   return {
     chats,
-    activeChat: activeChatWithMessages,
+    activeChat: activeChat ? { ...activeChat, messages } : null,
     activeChatId,
     setActiveChatId,
     sendMessage,
-    isTyping,
+    searchUsers,
+    startConversation,
+    isTyping: false,
     loading,
-    markAsRead: () => {} // Simplified for now
+    markAsRead: () => {},
   };
 }
-

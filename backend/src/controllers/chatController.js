@@ -1,125 +1,124 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma.js";
+import { emitToConversation } from "../lib/realtime.js";
 
-const prisma = new PrismaClient();
-
-// Get all conversations for the logged-in user
 export const getConversations = async (req, res) => {
   try {
     const conversations = await prisma.conversation.findMany({
+      where: { participants: { some: { id: req.user.id } } },
+      include: {
+        participants: { select: { id: true, name: true, username: true, avatar: true } },
+        messages: { orderBy: { createdAt: "desc" }, take: 1 },
+      },
+      orderBy: { updatedAt: "desc" },
+    });
+    return res.json(conversations);
+  } catch (error) {
+    console.error("Conversation list failed:", error.message);
+    return res.status(500).json({ message: "Could not load conversations" });
+  }
+};
+
+export const createConversation = async (req, res) => {
+  const receiverId = Number(req.body?.userId);
+  if (!Number.isSafeInteger(receiverId) || receiverId <= 0 || receiverId === req.user.id) {
+    return res.status(400).json({ message: "Choose a valid user to message" });
+  }
+  try {
+    const recipient = await prisma.user.findUnique({ where: { id: receiverId }, select: { id: true } });
+    if (!recipient) return res.status(404).json({ message: "User not found" });
+    let conversation = await prisma.conversation.findFirst({
       where: {
-        participants: {
-          some: { id: req.user.id }
-        }
+        AND: [
+          { participants: { some: { id: req.user.id } } },
+          { participants: { some: { id: receiverId } } },
+        ],
       },
-      include: {
-        participants: {
-          select: {
-            id: true,
-            name: true,
-            username: true,
-            avatar: true
-          }
-        },
-        messages: {
-          orderBy: { createdAt: 'desc' },
-          take: 1
-        }
-      },
-      orderBy: { updatedAt: 'desc' }
+      select: { id: true },
     });
-
-    res.json(conversations);
-  } catch (err) {
-    console.error("Get Conversations Error:", err);
-    res.status(500).json({ message: "Server error" });
+    if (!conversation) conversation = await prisma.conversation.create({
+      data: { participants: { connect: [{ id: req.user.id }, { id: receiverId }] } },
+      select: { id: true },
+    });
+    return res.status(200).json(conversation);
+  } catch (error) {
+    console.error("Conversation creation failed:", error.message);
+    return res.status(500).json({ message: "Could not start conversation" });
   }
 };
 
-// Get messages for a specific conversation
 export const getMessages = async (req, res) => {
-  const { conversationId } = req.params;
+  const conversationId = Number(req.params.conversationId);
+  if (!Number.isSafeInteger(conversationId) || conversationId <= 0) return res.status(400).json({ message: "Invalid conversation" });
   try {
-    const messages = await prisma.message.findMany({
-      where: { conversationId: parseInt(conversationId) },
-      orderBy: { createdAt: 'asc' },
-      include: {
-        sender: {
-          select: { id: true, name: true, avatar: true }
-        }
-      }
+    const conversation = await prisma.conversation.findFirst({
+      where: { id: conversationId, participants: { some: { id: req.user.id } } },
+      select: { id: true },
     });
-
-    res.json(messages);
-  } catch (err) {
-    console.error("Get Messages Error:", err);
-    res.status(500).json({ message: "Server error" });
+    if (!conversation) return res.status(404).json({ message: "Conversation not found" });
+    const messages = await prisma.message.findMany({
+      where: { conversationId },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 500,
+      include: { sender: { select: { id: true, name: true, avatar: true } } },
+    });
+    return res.json(messages.reverse());
+  } catch (error) {
+    console.error("Message history failed:", error.message);
+    return res.status(500).json({ message: "Could not load messages" });
   }
 };
 
-// Send a message (creates conversation if it doesn't exist)
 export const sendMessage = async (req, res) => {
-  const { text, receiverId, conversationId } = req.body;
+  const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  if (!text || text.length > 4000) return res.status(400).json({ message: "Message must contain 1–4000 characters" });
   const senderId = req.user.id;
+  let conversationId = Number(req.body?.conversationId);
 
   try {
-    let targetConversationId = conversationId;
-
-    // 1. If no conversationId, check if one exists between these two users
-    if (!targetConversationId && receiverId) {
+    if (!Number.isSafeInteger(conversationId) || conversationId <= 0) {
+      const receiverId = Number(req.body?.receiverId);
+      if (!Number.isSafeInteger(receiverId) || receiverId <= 0 || receiverId === senderId) {
+        return res.status(400).json({ message: "A valid recipient or conversation is required" });
+      }
       const existing = await prisma.conversation.findFirst({
         where: {
           AND: [
             { participants: { some: { id: senderId } } },
-            { participants: { some: { id: parseInt(receiverId) } } }
-          ]
-        }
+            { participants: { some: { id: receiverId } } },
+          ],
+        },
+        select: { id: true },
       });
-
-      if (existing) {
-        targetConversationId = existing.id;
-      } else {
-        // Create new conversation
-        const newConversation = await prisma.conversation.create({
-          data: {
-            participants: {
-              connect: [
-                { id: senderId },
-                { id: parseInt(receiverId) }
-              ]
-            }
-          }
+      if (existing) conversationId = existing.id;
+      else {
+        const recipient = await prisma.user.findUnique({ where: { id: receiverId }, select: { id: true } });
+        if (!recipient) return res.status(404).json({ message: "Recipient not found" });
+        const conversation = await prisma.conversation.create({
+          data: { participants: { connect: [{ id: senderId }, { id: receiverId }] } },
+          select: { id: true },
         });
-        targetConversationId = newConversation.id;
+        conversationId = conversation.id;
       }
     }
 
-    if (!targetConversationId) {
-      return res.status(400).json({ message: "Conversation not found or receiver not specified" });
-    }
-
-    // 2. Create the message
-    const message = await prisma.message.create({
-      data: {
-        text,
-        senderId,
-        conversationId: parseInt(targetConversationId)
-      },
-      include: {
-        sender: {
-          select: { id: true, name: true, avatar: true }
-        }
-      }
+    const member = await prisma.conversation.findFirst({
+      where: { id: conversationId, participants: { some: { id: senderId } } },
+      select: { id: true },
     });
+    if (!member) return res.status(404).json({ message: "Conversation not found" });
 
-    // 3. Update conversation's updatedAt
-    await prisma.conversation.update({
-      where: { id: parseInt(targetConversationId) },
-      data: { updatedAt: new Date() }
+    const message = await prisma.$transaction(async (tx) => {
+      const created = await tx.message.create({
+        data: { text, senderId, conversationId },
+        include: { sender: { select: { id: true, name: true, avatar: true } } },
+      });
+      await tx.conversation.update({ where: { id: conversationId }, data: { updatedAt: new Date() } });
+      return created;
     });
-
-    res.status(201).json(message);
-  } catch (err) {
-    console.error("Send Message Error:", err);
-    res.status(500).json({ message: "Server error" });
+    emitToConversation(conversationId, "message:new", message);
+    return res.status(201).json(message);
+  } catch (error) {
+    console.error("Message send failed:", error.message);
+    return res.status(500).json({ message: "Could not send message" });
   }
 };

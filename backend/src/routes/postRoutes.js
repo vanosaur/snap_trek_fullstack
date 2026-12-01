@@ -1,16 +1,11 @@
 import express from "express";
-import { protect } from "../middlewares/authMiddleware.js";
-import { createPost, getAllPosts, deletePost } from "../controllers/postController.js";
+import { createPost, deletePost, getAllPosts, togglePostLike } from "../controllers/postController.js";
+import { optionalAuth, protect } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
-
-// GET /api/posts
-router.get("/", getAllPosts);
-
-// POST /api/posts
+router.get("/", optionalAuth, getAllPosts);
 router.post("/", protect, createPost);
-
-// DELETE /api/posts/:id
+router.post("/:id/like", protect, togglePostLike);
 router.delete("/:id", protect, deletePost);
 
 export default router;

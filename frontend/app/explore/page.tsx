@@ -5,6 +5,8 @@ import api from "@/utils/api";
 import DesktopSidebar from "@/components/DesktopSidebar";
 import BottomNav from "@/components/BottomNav";
 import { Search, MapPin, DollarSign, Filter, Compass, Sparkles, Wand2 } from "lucide-react";
+import Link from "next/link";
+import { isAxiosError } from "axios";
 
 export default function ExplorePage() {
   const [reels, setReels] = useState([]);
@@ -12,6 +14,7 @@ export default function ExplorePage() {
   const [magicQuery, setMagicQuery] = useState("");
   const [isMagicLoading, setIsMagicLoading] = useState(false);
   const [aiReasoning, setAiReasoning] = useState("");
+  const [searchError, setSearchError] = useState("");
   
   const [params, setParams] = useState({
     place: "",
@@ -46,6 +49,7 @@ export default function ExplorePage() {
 
     setIsMagicLoading(true);
     setLoading(true);
+    setSearchError("");
     try {
       const res = await api.post("/ai/search", { query: magicQuery });
       setReels(res.data.reels);
@@ -58,6 +62,7 @@ export default function ExplorePage() {
       });
     } catch (error) {
       console.error("AI Search failed", error);
+      setSearchError(isAxiosError(error) ? error.response?.data?.error || "Magic Search could not complete. Please try again." : "Magic Search could not complete. Please try again.");
     } finally {
       setIsMagicLoading(false);
       setLoading(false);
@@ -92,6 +97,10 @@ export default function ExplorePage() {
             </h1>
           </div>
 
+          <div className="mb-6 flex justify-end">
+            <Link href="/trips" className="text-sm font-semibold text-teal-300 hover:text-teal-200">Plan a five-day trip →</Link>
+          </div>
+
           {/* AI Magic Search Section */}
           <div className="mb-10 group">
              <div className="flex items-center gap-2 mb-3 px-2">
@@ -124,6 +133,7 @@ export default function ExplorePage() {
                    ✨ AI Analysis: {aiReasoning}
                 </div>
              )}
+             {searchError && <p role="alert" className="mt-3 px-4 text-sm text-rose-300">{searchError}</p>}
           </div>
 
           <div className="flex items-center gap-3 mb-6 px-2 opacity-50">

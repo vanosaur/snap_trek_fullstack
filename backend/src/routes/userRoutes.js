@@ -1,11 +1,10 @@
 import express from "express";
-import { PrismaClient } from "@prisma/client";
-
 const router = express.Router();
-const prisma = new PrismaClient();
 
 import { protect } from "../middlewares/authMiddleware.js";
-import { toggleFollow, getUserProfile, getFollowers, getFollowing } from "../controllers/userController.js";
+import { toggleFollow, getUserProfile, getFollowers, getFollowing, searchUsers } from "../controllers/userController.js";
+
+router.get("/", protect, searchUsers);
 
 // GET /api/users/:id
 router.get("/:id", protect, getUserProfile);

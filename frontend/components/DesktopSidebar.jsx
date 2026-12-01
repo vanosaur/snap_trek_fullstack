@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Home, Film, MessageCircle, User, PlusSquare, Camera } from "lucide-react";
+import { Home, Film, MessageCircle, User, PlusSquare, Map, Compass } from "lucide-react";
 import Logo from "./Logo";
 
 export default function DesktopSidebar({ active = "home", onCreateClick }) {
   const menu = [
     { key: "home", label: "Home", href: "/feed", icon: Home },
     { key: "reels", label: "Reels", href: "/reels", icon: Film },
+    { key: "explore", label: "Explore", href: "/explore", icon: Compass },
+    { key: "trips", label: "Trip Plans", href: "/trips", icon: Map },
     { key: "chat", label: "Chat", href: "/chat", icon: MessageCircle },
     { key: "profile", label: "Profile", href: "/profile", icon: User },
   ];

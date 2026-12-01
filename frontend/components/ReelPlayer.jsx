@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Compass,
   MapPin,
@@ -256,6 +256,9 @@ export default function ReelPlayer() {
   const [activeReelId, setActiveReelId] = useState(null);
   const [isMuted, setIsMuted] = useState(true);
   const [isFlippedGlobal, setIsFlippedGlobal] = useState(false);
+  const [nextCursor, setNextCursor] = useState(null);
+  const loadingMoreRef = useRef(false);
+  const cursorRef = useRef(null);
 
   const containerRef = useRef(null);
   const observerRef = useRef(null);
@@ -274,17 +277,35 @@ export default function ReelPlayer() {
   useEffect(() => {
     async function fetchReels() {
       try {
-        const res = await api.get("/reels");
-        const data = res.data; 
-        setReels(data);
-
-        if (data.length > 0) setActiveReelId(String(data[0].id));
+        const { data } = await api.get("/reels", { params: { limit: 8 } });
+        const page = Array.isArray(data) ? data : data.reels || [];
+        setReels(page);
+        cursorRef.current = data.nextCursor || null;
+        setNextCursor(cursorRef.current);
+        if (page.length > 0) setActiveReelId(String(page[0].id));
       } catch (err) {
         console.error("Failed to load reels:", err);
       }
     }
 
     fetchReels();
+  }, []);
+
+  const loadMoreReels = useCallback(async () => {
+    const cursor = cursorRef.current;
+    if (!cursor || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    try {
+      const { data } = await api.get("/reels", { params: { limit: 8, cursor } });
+      const page = data.reels || [];
+      setReels((existing) => [...existing, ...page.filter((reel) => !existing.some((item) => String(item.id) === String(reel.id)))]);
+      cursorRef.current = data.nextCursor || null;
+      setNextCursor(cursorRef.current);
+    } catch (error) {
+      console.error("Could not load more reels:", error.response?.data?.error || error.message);
+    } finally {
+      loadingMoreRef.current = false;
+    }
   }, []);
 
   /* LIKE HANDLER */
@@ -397,8 +418,11 @@ export default function ReelPlayer() {
 
     observerRef.current = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting)
+        if (entry.isIntersecting) {
           setActiveReelId(entry.target.dataset.id);
+          const index = Number(entry.target.dataset.index);
+          if (index >= reels.length - 2 && nextCursor) loadMoreReels();
+        }
       });
     }, options);
 
@@ -406,7 +430,7 @@ export default function ReelPlayer() {
     sections.forEach((s) => observerRef.current.observe(s));
 
     return () => observerRef.current?.disconnect();
-  }, [reels]);
+  }, [reels, nextCursor, loadMoreReels]);
 
   /* Scroll to next reel */
   const scrollToReel = (direction) => {
@@ -444,6 +468,7 @@ export default function ReelPlayer() {
           <div
             key={reel.id}
             data-id={reel.id}
+            data-index={reels.findIndex((item) => String(item.id) === String(reel.id))}
             className="reel-section w-full h-[100dvh] snap-start flex items-center justify-center"
           >
             <ReelItem

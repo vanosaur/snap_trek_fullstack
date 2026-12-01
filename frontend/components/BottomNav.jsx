@@ -1,7 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Home, Film, Plus, User, MessageCircle } from "lucide-react";
+import { Home, Film, Plus, User, MessageCircle, Map, Compass } from "lucide-react";
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -9,6 +9,8 @@ export default function BottomNav() {
   const tabs = [
     { label: "Home", icon: Home, href: "/feed" },
     { label: "Reels", icon: Film, href: "/reels" },
+    { label: "Trips", icon: Map, href: "/trips" },
+    { label: "Explore", icon: Compass, href: "/explore" },
 
     // ⭐ ADD CREATE BUTTON IN THE MIDDLE ⭐
     { label: "Create", icon: Plus, href: "/upload", isCreate: true },

@@ -26,8 +26,7 @@ export default function SignupPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await api.post("/auth/signup", form);
-      localStorage.setItem("token", res.data.token);
+      await api.post("/auth/signup", form);
 
       // Success Flow
       setShowSuccessPopup(true);

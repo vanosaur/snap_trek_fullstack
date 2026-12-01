@@ -5,14 +5,36 @@ import { useChat } from "../hooks/useChat";
 import { Send, Search, Phone, Video, MoreVertical, ArrowLeft, Smile, Paperclip } from "lucide-react";
 
 export default function ChatInterface() {
-  const { chats, activeChat, activeChatId, setActiveChatId, sendMessage, isTyping, markAsRead, loading } = useChat();
+  const { chats, activeChat, activeChatId, setActiveChatId, sendMessage, searchUsers, startConversation, isTyping, markAsRead, loading } = useChat();
   const [inputText, setInputText] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [userResults, setUserResults] = useState([]);
+  const [searchError, setSearchError] = useState("");
   const messagesEndRef = useRef(null);
 
   // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeChat?.messages, isTyping]);
+
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (query.length < 2) {
+      setUserResults([]);
+      setSearchError("");
+      return undefined;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        setUserResults(await searchUsers(query));
+        setSearchError("");
+      } catch {
+        setUserResults([]);
+        setSearchError("Could not search users");
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery, searchUsers]);
 
   if (loading) {
     return (
@@ -49,10 +71,24 @@ export default function ChatInterface() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                 <input 
                     type="text" 
-                    placeholder="Search chats..." 
+                    placeholder="Find a traveler..." 
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
                     className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-teal-500/50 transition-all"
                 />
             </div>
+            {searchQuery.trim().length >= 2 && (
+              <div className="mt-3 space-y-1">
+                {searchError && <p className="px-2 text-xs text-rose-300">{searchError}</p>}
+                {userResults.map((user) => (
+                  <button key={user.id} onClick={async () => { const ok = await startConversation(user.id); if (ok) { setSearchQuery(""); setUserResults([]); } }} className="w-full flex items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-white/5">
+                    <img src={user.avatar || "/avatar-default.png"} alt="" className="h-9 w-9 rounded-full object-cover" />
+                    <span className="min-w-0"><span className="block text-sm text-white truncate">{user.name || user.username}</span><span className="block text-xs text-zinc-500">@{user.username || "traveler"}</span></span>
+                  </button>
+                ))}
+                {!searchError && userResults.length === 0 && <p className="px-2 text-xs text-zinc-500">No travelers found.</p>}
+              </div>
+            )}
         </div>
 
         {/* List */}

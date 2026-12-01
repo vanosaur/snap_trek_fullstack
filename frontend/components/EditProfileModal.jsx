@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { X, Camera, Loader2 } from "lucide-react";
 import api from "../utils/api";
+import { uploadToCloudinary } from "../lib/uploadToCloudinary";
 
 export default function EditProfileModal({ user, onClose, onUpdateSuccess }) {
   const [name, setName] = useState(user.name || "");
@@ -16,19 +17,6 @@ export default function EditProfileModal({ user, onClose, onUpdateSuccess }) {
   const fileInputRef = useRef(null);
 
   // Cloudinary Upload Logic (Reused)
-  async function uploadToCloudinary(file) {
-    const data = new FormData();
-    data.append("file", file);
-    data.append("upload_preset", "snap-trek-fullstack"); 
-
-    const res = await fetch(
-      `https://api.cloudinary.com/v1_1/dgynhfgjw/image/upload`, 
-      { method: "POST", body: data }
-    );
-    const result = await res.json();
-    return result.secure_url;
-  }
-
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;

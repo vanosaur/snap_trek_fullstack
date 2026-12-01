@@ -17,6 +17,7 @@ model User {
   password  String
   createdAt DateTime @default(now())
   posts     Post[]
+  postLikes PostLike[]
   stories   Story[]
   reels     Reel[]
   reelLikes ReelLike[]
@@ -26,6 +27,7 @@ model User {
   following  Follow[] @relation("UserFollowing")
   conversations Conversation[]
   messages      Message[]
+  travelPlans   TravelPlan[]
 }
 
 model Post {
@@ -37,6 +39,20 @@ model Post {
   itinerary Json?
   authorId  Int
   author    User     @relation(fields: [authorId], references: [id])
+  likes     PostLike[]
+}
+
+model PostLike {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  postId    Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@index([postId, createdAt])
 }
 
 model Reel {
@@ -138,4 +154,24 @@ model Follow {
   following User @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
 
   @@unique([followerId, followingId])
+}
+
+model TravelPlan {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  prompt        String
+  location      String
+  theme         String?
+  title         String
+  price         Int
+  duration      String   @default("5 Days")
+  highlights    Json
+  itineraryDays Json
+  stay          Json
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
