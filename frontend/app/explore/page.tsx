@@ -86,13 +86,13 @@ export default function ExplorePage() {
       </div>
 
       <div className="relative min-h-0 flex-1 overflow-y-auto pb-24 lg:pb-0">
-        <div className="max-w-6xl mx-auto p-4 md:p-8">
+        <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8">
 
-          <div className="flex items-center gap-4 mb-8">
-            <div className="p-3 bg-gradient-to-tr from-teal-500/20 to-secondary/20 rounded-2xl border border-teal-500/20 shadow-[0_0_20px_rgba(20,184,166,0.15)]">
-               <Compass className="w-8 h-8 text-secondary" />
+          <div className="flex items-center gap-3 sm:gap-4 mb-5 sm:mb-8">
+            <div className="p-2.5 sm:p-3 bg-gradient-to-tr from-teal-500/20 to-secondary/20 rounded-2xl border border-teal-500/20 shadow-[0_0_20px_rgba(20,184,166,0.15)] shrink-0">
+               <Compass className="w-6 h-6 sm:w-8 sm:h-8 text-secondary" />
             </div>
-            <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-primary">
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight text-primary">
               Explore <span className="text-brand">Destinations</span>
             </h1>
           </div>
@@ -102,27 +102,29 @@ export default function ExplorePage() {
           </div>
 
           {/* AI Magic Search Section */}
-          <div className="mb-10 group">
+          <div className="mb-8 sm:mb-10 group">
              <div className="flex items-center gap-2 mb-3 px-2">
                 <Sparkles className="w-4 h-4 text-secondary animate-pulse" />
                 <span className="text-xs font-bold text-muted uppercase tracking-[0.2em]">AI Magic Search</span>
              </div>
 
-             <form onSubmit={handleMagicSearch} className="relative">
-                <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none">
-                   <Wand2 className={`w-5 h-5 transition-colors ${isMagicLoading ? "text-secondary animate-spin" : "text-muted group-focus-within:text-secondary"}`} />
+             <form onSubmit={handleMagicSearch} className="relative flex flex-col gap-2.5 sm:block">
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-4 sm:left-5 flex items-center pointer-events-none">
+                     <Wand2 className={`w-5 h-5 transition-colors ${isMagicLoading ? "text-secondary animate-spin" : "text-muted group-focus-within:text-secondary"}`} />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Ask AI: 'Cold place under 50k'..."
+                    value={magicQuery}
+                    onChange={(e) => setMagicQuery(e.target.value)}
+                    className="w-full bg-subtle border border-default rounded-2xl sm:rounded-3xl py-4 sm:py-5 pl-12 sm:pl-14 pr-4 sm:pr-36 text-sm sm:text-base text-primary focus:outline-none focus:ring-2 focus:ring-teal-500/50 backdrop-blur-xl hover:bg-subtle transition-all placeholder:text-muted shadow-2xl"
+                  />
                 </div>
-                <input
-                  type="text"
-                  placeholder="Ask AI: 'I want to go to a cold place under 50k'..."
-                  value={magicQuery}
-                  onChange={(e) => setMagicQuery(e.target.value)}
-                  className="w-full bg-subtle border border-default rounded-3xl py-5 pl-14 pr-32 text-primary focus:outline-none focus:ring-2 focus:ring-teal-500/50 backdrop-blur-xl hover:bg-subtle transition-all placeholder:text-muted shadow-2xl"
-                />
                 <button
                   type="submit"
                   disabled={isMagicLoading}
-                  className="absolute right-2 top-2 bottom-2 px-6 bg-brand rounded-2xl text-brand-ink font-bold text-sm shadow-lg hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:scale-100 flex items-center gap-2"
+                  className="w-full sm:w-auto sm:absolute sm:right-2 sm:top-2 sm:bottom-2 py-3.5 sm:py-0 px-6 bg-brand rounded-2xl text-brand-ink font-bold text-sm shadow-lg hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-2"
                 >
                   {isMagicLoading ? "Thinking..." : "Find Magic"}
                 </button>
@@ -247,7 +249,7 @@ function DestinationCard({ reel, delay }: { reel: any; delay: number }) {
             </div>
           </div>
         </div>
-        <button className="pointer-events-auto translate-y-6 rounded-xl border border-white/30 bg-black/55 px-4 py-3 text-sm font-bold tracking-wide text-white opacity-0 shadow-xl backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+        <button className="pointer-events-auto translate-y-0 opacity-100 sm:translate-y-6 sm:opacity-0 rounded-xl border border-white/30 bg-black/55 px-4 py-3 text-sm font-bold tracking-wide text-white shadow-xl backdrop-blur-md transition-all duration-300 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
           View Details
         </button>
       </div>

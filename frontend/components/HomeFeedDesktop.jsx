@@ -55,10 +55,10 @@ export default function HomeFeedDesktop() {
   }, [fetchPosts, nextCursor]);
 
   return (
-    <main ref={feedRef} className="w-full h-full overflow-y-auto no-scrollbar relative">
-      <div className="lg:hidden sticky top-0 z-30 bg-canvas/80 backdrop-blur-xl border-b border-default">
-        <div className="px-5 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+    <div ref={feedRef} className="w-full h-full overflow-y-auto no-scrollbar relative">
+      <div className="lg:hidden sticky top-0 z-30 bg-canvas/85 backdrop-blur-xl border-b border-default">
+        <div className="px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
             <Logo className="w-9 h-9" mobile />
             <h1 className="text-xl font-bold text-gradient tracking-tight">SnapTrek</h1>
           </div>
@@ -68,8 +68,8 @@ export default function HomeFeedDesktop() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-2xl px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
-        <div className="mb-8"><StoriesBar /></div>
+      <div className="mx-auto max-w-2xl px-3 pt-3 pb-24 sm:px-6 sm:pt-5 lg:px-8 lg:pb-10">
+        <div className="mb-5 sm:mb-8"><StoriesBar /></div>
         <div className="space-y-8">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-4"><div className="w-12 h-12 border-4 border-teal-500/20 border-t-teal-500 rounded-full animate-spin" /><p className="text-muted">Loading your feed...</p></div>
@@ -93,6 +93,6 @@ export default function HomeFeedDesktop() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

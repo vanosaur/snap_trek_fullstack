@@ -10,11 +10,11 @@ export default function BottomNav({ wide = false }) {
     { label: "Home", icon: Home, href: "/feed" },
     { label: "Reels", icon: Film, href: "/reels" },
     { label: "Trips", icon: Map, href: "/trips" },
-    { label: "Explore", icon: Compass, href: "/explore" },
 
-    // ⭐ ADD CREATE BUTTON IN THE MIDDLE ⭐
+    // ⭐ CENTER CREATE BUTTON ⭐
     { label: "Create", icon: Plus, href: "/upload", isCreate: true },
 
+    { label: "Explore", icon: Compass, href: "/explore" },
     { label: "Chat", icon: MessageCircle, href: "/chat" },
     { label: "Profile", icon: User, href: "/profile" },
   ];
@@ -36,10 +36,11 @@ export default function BottomNav({ wide = false }) {
                 <Link
                   key={t.href}
                   href={t.href}
-                  className="group relative -mt-4 flex min-w-0 items-center justify-center"
+                  aria-label={t.label}
+                  className="group relative -mt-2 flex min-w-0 items-center justify-center"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand text-brand-ink shadow-lg sm:h-11 sm:w-11">
-                    <Icon className="h-6 w-6 text-brand-ink sm:h-6 sm:w-6" />
+                    <Icon className="h-5 w-5 text-brand-ink sm:h-6 sm:w-6" />
                   </div>
                 </Link>
               );
@@ -47,20 +48,20 @@ export default function BottomNav({ wide = false }) {
 
             // ⭐ Normal Tabs (Home, Reels, Chat, Profile)
             return (
-              <Link key={t.href} href={t.href} aria-label={t.label} aria-current={isActive ? "page" : undefined} className="group relative flex min-w-0 flex-col items-center justify-center py-2">
+              <Link key={t.href} href={t.href} aria-label={t.label} aria-current={isActive ? "page" : undefined} className="group relative flex min-w-0 flex-col items-center justify-center py-1.5">
                 {isActive && (
-                  <div className="absolute -top-4 w-10 h-1 story-ring rounded-b-full shadow-[0_0_15px_rgba(20,184,166,0.7)] animate-in fade-in duration-300" />
+                  <div className="absolute top-0 w-8 h-1 story-ring rounded-b-full shadow-[0_0_15px_rgba(20,184,166,0.7)] animate-in fade-in duration-300" />
                 )}
 
-                <div className={`p-2 rounded-xl transition-all duration-300 ${
+                <div className={`p-1.5 sm:p-2 rounded-xl transition-all duration-300 ${
                   isActive ? "bg-subtle text-secondary" : "text-muted group-hover:text-muted"
                 }`}>
                   <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${
-                    isActive ? "scale-110" : "group-hover:scale-105"
+                    isActive ? "scale-105" : "group-hover:scale-105"
                   } transition-transform`} />
                 </div>
 
-                <span className={`max-[360px]:hidden text-[9px] sm:text-[10px] font-bold mt-1 transition-colors ${
+                <span className={`max-[359px]:hidden max-w-full truncate px-0.5 text-[9px] sm:text-[10px] font-bold mt-0.5 transition-colors ${
                   isActive ? "text-primary" : "text-muted group-hover:text-muted"
                   }`}>
                   {t.label}

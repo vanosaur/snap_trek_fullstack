@@ -128,7 +128,7 @@ const ReelItem = ({
           )}
 
             {/* SIDE CONTROLS */}
-          <div className="absolute right-2 md:right-4 bottom-24 md:bottom-24 flex flex-col gap-5 items-center z-30">
+          <div className="absolute right-2 md:right-4 bottom-6 md:bottom-24 flex flex-col gap-3.5 sm:gap-5 items-center z-30">
             {/* LIKE */}
             <div className="flex flex-col items-center gap-1">
               <button
@@ -196,7 +196,7 @@ const ReelItem = ({
           </div>
 
           {/* BOTTOM INFO */}
-          <div className="absolute bottom-0 left-0 w-full p-4 md:p-6 text-white z-20">
+          <div className="absolute bottom-0 left-0 w-full p-4 pr-16 md:p-6 md:pr-20 text-white z-20">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-full border-2 border-default overflow-hidden bg-subtle">
                 <img
@@ -457,10 +457,10 @@ export default function ReelPlayer() {
   }
 
   return (
-    <div className="bg-canvas w-full h-[100dvh] flex items-center justify-center relative">
+    <div className="bg-canvas w-full h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] xl:h-[100dvh] flex items-center justify-center relative">
       <div
         ref={containerRef}
-        className={`w-full md:w-[450px] h-[100dvh] bg-canvas snap-y snap-mandatory no-scrollbar ${
+        className={`w-full md:w-[450px] h-full bg-canvas snap-y snap-mandatory no-scrollbar ${
           isFlippedGlobal ? "overflow-hidden" : "overflow-y-scroll"
         }`}
       >
@@ -469,7 +469,7 @@ export default function ReelPlayer() {
             key={reel.id}
             data-id={reel.id}
             data-index={reels.findIndex((item) => String(item.id) === String(reel.id))}
-            className="reel-section w-full h-[100dvh] snap-start flex items-center justify-center"
+            className="reel-section w-full h-full snap-start flex items-center justify-center"
           >
             <ReelItem
               reel={reel}

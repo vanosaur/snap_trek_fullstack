@@ -128,23 +128,23 @@ export default function ChatInterface() {
         {activeChat ? (
             <>
                 {/* Chat Header */}
-                <div className="p-4 border-b border-default flex justify-between items-center bg-canvas/40 backdrop-blur-xl">
-                    <div className="flex items-center gap-3">
-                        <button onClick={() => setActiveChatId(null)} className="lg:hidden p-2 -ml-2 text-muted hover:text-primary">
+                <div className="px-3 py-3 sm:p-4 border-b border-default flex justify-between items-center gap-2 bg-canvas/40 backdrop-blur-xl">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <button onClick={() => setActiveChatId(null)} className="lg:hidden shrink-0 p-2 -ml-1 text-muted hover:text-primary" aria-label="Back to messages">
                             <ArrowLeft size={20} />
                         </button>
-                        <img src={activeChat.avatar} alt={activeChat.name} className="w-10 h-10 rounded-full object-cover" />
-                        <div>
-                            <h3 className="font-bold text-primary">{activeChat.name}</h3>
+                        <img src={activeChat.avatar} alt={activeChat.name} className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full object-cover" />
+                        <div className="min-w-0">
+                            <h3 className="font-bold text-primary truncate">{activeChat.name}</h3>
                             <span className="text-xs text-secondary flex items-center gap-1">
                                 {activeChat.isOnline ? 'Online' : 'Offline'}
                             </span>
                         </div>
                     </div>
-                    <div className="flex items-center gap-4 text-muted">
-                        <Phone className="hover:text-primary cursor-pointer transition-colors" size={20} />
-                        <Video className="hover:text-primary cursor-pointer transition-colors" size={20} />
-                        <MoreVertical className="hover:text-primary cursor-pointer transition-colors" size={20} />
+                    <div className="flex items-center gap-3 sm:gap-4 shrink-0 text-muted">
+                        <Phone className="hover:text-primary cursor-pointer transition-colors" size={18} />
+                        <Video className="hover:text-primary cursor-pointer transition-colors" size={18} />
+                        <MoreVertical className="hover:text-primary cursor-pointer transition-colors" size={18} />
                     </div>
                 </div>
 
@@ -179,22 +179,24 @@ export default function ChatInterface() {
                 </div>
 
                 {/* Input Area */}
-                <div className="p-4 border-t border-default bg-canvas/40 backdrop-blur-xl">
-                    <div className="flex items-center gap-3 bg-surface/50 border border-default rounded-full px-4 py-2">
-                        <button className="text-muted hover:text-primary transition-colors"><Smile size={20} /></button>
-                        <button className="text-muted hover:text-primary transition-colors"><Paperclip size={20} /></button>
+                <div className="p-2.5 sm:p-4 border-t border-default bg-canvas/40 backdrop-blur-xl">
+                    <div className="flex items-center gap-2 sm:gap-3 bg-surface/50 border border-default rounded-full px-3 py-1.5 sm:px-4 sm:py-2">
+                        <button type="button" className="shrink-0 text-muted hover:text-primary transition-colors"><Smile size={20} /></button>
+                        <button type="button" className="shrink-0 text-muted hover:text-primary transition-colors"><Paperclip size={20} /></button>
                         <input
                             type="text"
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
                             onKeyDown={handleKeyDown}
                             placeholder="Type a message..."
-                            className="flex-1 bg-transparent text-primary placeholder:text-muted focus:outline-none py-2"
+                            className="min-w-0 flex-1 bg-transparent text-sm sm:text-base text-primary placeholder:text-muted focus:outline-none py-1.5 sm:py-2"
                         />
                         <button
+                            type="button"
                             onClick={handleSend}
                             disabled={!inputText.trim()}
-                            className={`p-2 rounded-full transition-all ${inputText.trim() ? 'bg-brand text-brand-ink hover:scale-110' : 'bg-subtle text-muted'}`}
+                            aria-label="Send message"
+                            className={`shrink-0 p-2 rounded-full transition-all ${inputText.trim() ? 'bg-brand text-brand-ink hover:scale-110' : 'bg-subtle text-muted'}`}
                         >
                             <Send size={18} />
                         </button>

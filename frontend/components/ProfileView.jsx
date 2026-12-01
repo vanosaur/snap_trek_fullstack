@@ -322,22 +322,22 @@ export default function ProfileView() {
         )}
 
         {/* Stats */}
-        <div className="flex items-center justify-center gap-2 sm:gap-5 md:gap-8 mt-6 p-3 sm:p-4 glass-panel rounded-2xl border border-default bg-subtle">
+        <div className="w-full max-w-md flex items-center justify-around gap-1 sm:gap-5 md:gap-8 mt-6 p-3 sm:p-4 glass-panel rounded-2xl border border-default bg-subtle">
           <div className="min-w-0 text-center">
-            <span className="block font-bold text-xl text-primary">{profile.posts?.length || 0}</span>
-            <span className="text-xs text-primary/40 uppercase tracking-wider">Posts</span>
+            <span className="block font-bold text-lg sm:text-xl text-primary">{profile.posts?.length || 0}</span>
+            <span className="text-[10px] sm:text-xs text-primary/40 uppercase tracking-wide sm:tracking-wider">Posts</span>
           </div>
           <div className="w-[1px] h-8 bg-subtle" />
           <div className="min-w-0 text-center">
-            <span className="block font-bold text-xl text-primary">{profile.reels?.length || 0}</span>
-            <span className="text-xs text-primary/40 uppercase tracking-wider">Reels</span>
+            <span className="block font-bold text-lg sm:text-xl text-primary">{profile.reels?.length || 0}</span>
+            <span className="text-[10px] sm:text-xs text-primary/40 uppercase tracking-wide sm:tracking-wider">Reels</span>
           </div>
           <div className="w-[1px] h-8 bg-subtle" />
           <div
             className="min-w-0 cursor-pointer rounded-lg px-1 text-center transition hover:bg-subtle sm:px-2"
             onClick={() => handleShowFollows("followers")}
           >
-            <span className="block font-bold text-xl text-primary">{profile.followers || 0}</span>
+            <span className="block font-bold text-lg sm:text-xl text-primary">{profile.followers || 0}</span>
             <span className="text-[10px] text-primary/40 uppercase tracking-wide sm:text-xs sm:tracking-wider">Followers</span>
           </div>
           <div className="w-[1px] h-8 bg-subtle" />
@@ -345,7 +345,7 @@ export default function ProfileView() {
             className="min-w-0 cursor-pointer rounded-lg px-1 text-center transition hover:bg-subtle sm:px-2"
             onClick={() => handleShowFollows("following")}
           >
-            <span className="block font-bold text-xl text-primary">{profile.following || 0}</span>
+            <span className="block font-bold text-lg sm:text-xl text-primary">{profile.following || 0}</span>
             <span className="text-[10px] text-primary/40 uppercase tracking-wide sm:text-xs sm:tracking-wider">Following</span>
           </div>
         </div>
@@ -353,10 +353,10 @@ export default function ProfileView() {
 
       {/* --- TAB NAVIGATION --- */}
       <div className="border-t border-default mt-2">
-        <div className="flex justify-center gap-4 px-2 py-4 sm:gap-8 md:gap-12">
+        <div className="grid grid-cols-4 sm:flex sm:justify-center gap-1 sm:gap-8 md:gap-12 px-2 py-3 sm:py-4">
           <button
             onClick={() => setActiveTab("posts")}
-            className={`flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-all pb-1 ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-bold tracking-normal sm:tracking-widest uppercase transition-all pb-1.5 ${
               activeTab === "posts"
                 ? "text-primary border-b-2 border-teal-500"
                 : "text-primary/40 hover:text-primary/60"
@@ -367,7 +367,7 @@ export default function ProfileView() {
           </button>
           <button
             onClick={() => setActiveTab("reels")}
-            className={`flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-all pb-1 ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-bold tracking-normal sm:tracking-widest uppercase transition-all pb-1.5 ${
               activeTab === "reels"
                 ? "text-primary border-b-2 border-teal-500"
                 : "text-primary/40 hover:text-primary/60"
@@ -378,7 +378,7 @@ export default function ProfileView() {
           </button>
           <button
             onClick={() => setActiveTab("saved")}
-            className={`flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-all pb-1 ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-bold tracking-normal sm:tracking-widest uppercase transition-all pb-1.5 ${
               activeTab === "saved"
                 ? "text-primary border-b-2 border-teal-500"
                 : "text-primary/40 hover:text-primary/60"
@@ -389,7 +389,7 @@ export default function ProfileView() {
           </button>
           <button
             onClick={() => setActiveTab("bookings")}
-            className={`flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-all pb-1 ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-bold tracking-normal sm:tracking-widest uppercase transition-all pb-1.5 ${
               activeTab === "bookings"
                 ? "text-primary border-b-2 border-teal-500"
                 : "text-primary/40 hover:text-primary/60"

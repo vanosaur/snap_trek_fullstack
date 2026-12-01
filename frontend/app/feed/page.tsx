@@ -25,10 +25,8 @@ export default function Home() {
       </aside>
 
       {/* --- VISIBLE ON ALL SCREENS: Main Feed --- */}
-      {/* Added mb-20 for mobile so content isn't hidden behind the BottomNav */}
-      <main className="flex-1 flex justify-center px-4 py-6 pb-24 lg:pb-6 lg:mb-0">
+      <main className="flex-1 min-w-0 flex justify-center p-0 lg:px-4 lg:py-6">
         <div className="w-full max-w-[650px]">
-          {/* Even though it is named HomeFeedDesktop, we reuse it for mobile for now */}
           <HomeFeedDesktop />
         </div>
       </main>
